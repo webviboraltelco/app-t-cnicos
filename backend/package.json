@@ -15,7 +15,8 @@
      "probar:wispro": "tsx --env-file=../.env src/scripts/probar-wispro.ts",
      "explorar:wispro": "tsx --env-file=../.env src/scripts/explorar-wispro.ts",
      "probar:scordsoft": "tsx --env-file=../.env src/scripts/probar-scordsoft.ts",
-     "test": "tsx --test \"src/**/*.test.ts\""
+     "test": "tsx --test \"src/**/*.test.ts\"",
+     "clasificar:caja": "tsx --env-file=../.env src/scripts/clasificar-caja.ts"
   },
   "dependencies": {
     "express": "^5.3.0",
