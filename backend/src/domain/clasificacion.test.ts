@@ -31,10 +31,14 @@ describe('clasificarPuerto', () => {
     assert.equal(clasificarPuerto({ ...base, scordsoft: null }).estado, 'SIN_VERIFICAR');
   });
 
-  test('estado desconocido en Scordsoft → POR_CORREGIR con el estado en el motivo', () => {
+   test('estado desconocido en Scordsoft → POR_CORREGIR con el estado en el motivo', () => {
     const r = clasificarPuerto({ ...base, scordsoft: ['POR REINSTALAR'] });
     assert.equal(r.estado, 'POR_CORREGIR');
     assert.match(r.motivo, /POR REINSTALAR/);
+  });
+
+  test('Wispro inconsistente → POR_CORREGIR', () => {
+    assert.equal(clasificarPuerto({ ...base, wispro: 'INCONSISTENTE' }).estado, 'POR_CORREGIR');
   });
 
   test.todo('período de gracia de 24 h para las contradicciones (requiere base de datos)');

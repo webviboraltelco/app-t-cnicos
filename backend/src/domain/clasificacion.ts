@@ -10,7 +10,7 @@ export type EstadoPuerto =
   | 'SIN_VERIFICAR';
 
 /** Lo que dice Wispro del contrato, ya simplificado. */
-export type EstadoWispro = 'HABILITADO' | 'DESHABILITADO' | 'NO_EXISTE' | 'SIN_RESPUESTA';
+export type EstadoWispro = 'HABILITADO' | 'DESHABILITADO' | 'NO_EXISTE' | 'SIN_RESPUESTA' | 'INCONSISTENTE'  | 'SIN_RESPUESTA' ;
 
 /** Los datos de UN puerto, tal como los ven los 3 sistemas. */
 export interface DatosPuerto {
@@ -88,5 +88,8 @@ export function clasificarPuerto(datos: DatosPuerto): ResultadoClasificacion {
     case 'NO_EXISTE':
       if (internet === 'RETIRADO') return { estado: 'RECUPERABLE', motivo: 'Equipo devuelto: borrar la ONU de SmartOLT' };
       return { estado: 'POR_CORREGIR', motivo: 'No existe en Wispro y Scordsoft no lo tiene retirado' };
+
+    case 'INCONSISTENTE':
+      return { estado: 'POR_CORREGIR', motivo: 'Datos inconsistentes en Wispro (contrato duplicado o estado desconocido)' };
   }
 }
