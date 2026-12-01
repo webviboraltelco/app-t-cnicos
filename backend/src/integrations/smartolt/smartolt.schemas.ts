@@ -19,6 +19,15 @@ const coordenada = z
     return Number.isFinite(n) ? n : null;
   });
 
+  const entero = z
+  .union([z.string(), z.number()])
+  .nullish()
+  .transform((v) => {
+    if (v === null || v === undefined || String(v).trim() === '') return null;
+    const n = Number(v);
+    return Number.isInteger(n) ? n : null;
+  });
+
 // ===== Splitters (ODB) =====
 export const splitterSchema = z.object({
   id: texto,
@@ -28,6 +37,8 @@ export const splitterSchema = z.object({
   external_id: texto,
   zone_id: texto,
   zone_name: texto,
+  nr_of_ports: entero,
+  first_port_number: entero,
 });
 
 export const splittersResponseSchema = z.object({

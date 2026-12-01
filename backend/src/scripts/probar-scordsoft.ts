@@ -4,6 +4,7 @@
 import { parseArgs } from 'node:util';
 import { normalizarContrato } from '../domain/contrato.js';
 import { ScordsoftClient, ScordsoftError } from '../integrations/scordsoft/scordsoft.client.js';
+import { aEstadosInternet } from '../integrations/scordsoft/scordsoft.adapter.js';
 
 // Provisional: el Jefe de internet debe confirmar qué nombres corresponden a internet.
 const SERVICIOS_INTERNET = ['TELECOMUNICACIONES Y TELEMATICOS'];
@@ -29,14 +30,14 @@ async function main() {
     }
 
     const servicios = await scordsoft.serviciosDeContrato(contrato);
-    const internet = servicios.filter((s) => SERVICIOS_INTERNET.includes(s.NombreServicio));
+    const internet = aEstadosInternet(servicios);
 
     if (internet.length === 0) {
       console.log(`   ${contrato}: ❓ sin servicio de internet (${servicios.length} servicios en total) → Por corregir`);
     } else if (internet.length === 1) {
-      console.log(`   ${contrato}: ${internet[0]!.Estado}`);
+      console.log(`   ${contrato}: ${internet[0]}`);
     } else {
-      const estados = internet.map((s) => s.Estado).join(', ');
+      const estados = internet.join(', ');
       console.log(`   ${contrato}: ⚠️  anomalía: ${internet.length} servicios de internet (${estados})`);
     }
 
