@@ -11,24 +11,30 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
-     "probar:smartolt": "tsx --env-file=../.env src/scripts/probar-smartolt.ts",
-     "probar:wispro": "tsx --env-file=../.env src/scripts/probar-wispro.ts",
-     "explorar:wispro": "tsx --env-file=../.env src/scripts/explorar-wispro.ts",
-     "probar:scordsoft": "tsx --env-file=../.env src/scripts/probar-scordsoft.ts",
-     "test": "tsx --test \"src/**/*.test.ts\"",
-     "clasificar:caja": "tsx --env-file=../.env src/scripts/clasificar-caja.ts"
+    "probar:smartolt": "tsx --env-file=../.env src/scripts/probar-smartolt.ts",
+    "probar:wispro": "tsx --env-file=../.env src/scripts/probar-wispro.ts",
+    "explorar:wispro": "tsx --env-file=../.env src/scripts/explorar-wispro.ts",
+    "probar:scordsoft": "tsx --env-file=../.env src/scripts/probar-scordsoft.ts",
+    "test": "tsx --test \"src/**/*.test.ts\"",
+    "clasificar:caja": "tsx --env-file=../.env src/scripts/clasificar-caja.ts",
+    "probar:db": "tsx --env-file=../.env src/scripts/probar-db.ts"
   },
   "dependencies": {
     "express": "^5.3.0",
     "helmet": "^8.3.0",
+    "pg": "^8.23.1",
     "pino": "^10.4.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.10",
+    "@types/pg": "^8.23.1",
     "pino-pretty": "^13.2.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
   }
 }

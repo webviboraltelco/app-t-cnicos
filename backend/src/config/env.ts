@@ -20,8 +20,20 @@ const envSchema = z.object({
   WISPRO_BASE_URL: z.url({ protocol: /^https$/ }).default('https://www.cloud.wispro.co/api/v1'),
   WISPRO_API_TOKEN: opcional(z.string().min(20, 'El token de Wispro parece incompleto')),
 
+  // ===== Scordsoft (solo lectura) =====
   SCORD_BASE_URL: z.url({ protocol: /^https$/ }).default('https://apigestion-viboraltv.scordsoft.net/api/v1'),
-  SCORD_API_TOKEN: opcional(z.string().min(20, 'El token de scord parece incompleto')),
+  SCORD_API_TOKEN: opcional(z.string().min(20, 'El token de Scordsoft parece incompleto')),
+
+  // ===== PostgreSQL =====
+  // Host y puerto tienen default: no son secretos y cambian según dónde corra el backend
+  //   - backend en tu PC        → localhost
+  //   - backend dentro de Docker → postgres (nombre del servicio)
+  POSTGRES_HOST: z.string().min(1).default('localhost'),
+  POSTGRES_PORT: z.coerce.number().int().positive().default(5432),
+  // Usuario, clave y base: opcionales aquí, los exige el módulo de base de datos al conectarse
+  POSTGRES_USER: opcional(z.string().min(1)),
+  POSTGRES_PASSWORD: opcional(z.string().min(20, 'La contraseña de Postgres es muy corta (mínimo 20 caracteres)')),
+  POSTGRES_DB: opcional(z.string().min(1)),
 });
 
 const parsed = envSchema.safeParse(process.env);
