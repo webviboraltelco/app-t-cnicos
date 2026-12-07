@@ -1,5 +1,5 @@
 // archivo: backend/src/scripts/probar-db.ts
-import { obtenerPool, cerrarPool } from '../db/pool.js';
+import { obtenerPool, cerrarPool, describirErrorDb } from '../db/pool.js';
 
 interface FilaPrueba {
   usuario: string;
@@ -23,7 +23,7 @@ async function main(): Promise<void> {
 
 main()
   .catch((err: unknown) => {
-    console.error('❌ No se pudo conectar a Postgres:', err instanceof Error ? err.message : err);
+        console.error('❌ No se pudo conectar a Postgres:', describirErrorDb(err));
     process.exitCode = 1;
   })
   .finally(cerrarPool);

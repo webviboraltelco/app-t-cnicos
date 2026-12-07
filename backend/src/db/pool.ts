@@ -53,3 +53,31 @@ export async function cerrarPool(): Promise<void> {
     pool = null;
   }
 }
+
+
+// Códigos frecuentes: los de Node (red) y los de Postgres (SQLSTATE)
+const MENSAJES_ERROR = new Map<string, string>([
+  ['ECONNREFUSED', 'Postgres no está escuchando. ¿Está prendido el contenedor? (docker compose ps)'],
+  ['ETIMEDOUT', 'Postgres no respondió a tiempo. ¿Host o firewall correctos?'],
+  ['ENOTFOUND', 'No se encontró el host. Revisa POSTGRES_HOST en .env'],
+  ['28P01', 'Usuario o contraseña incorrectos. ¿El .env coincide con el que usó Docker al crear la base?'],
+  ['3D000', 'La base de datos no existe. Revisa POSTGRES_DB en .env'],
+]);
+
+/** Convierte cualquier error de conexión en un texto útil, incluso los AggregateError sin mensaje. */
+export function describirErrorDb(err: unknown): string {
+  if (err instanceof AggregateError) {
+    // Varios intentos fallidos (IPv4 + IPv6): describimos cada uno y quitamos repetidos
+    const partes = err.errors.map(describirErrorDb);
+    return [...new Set(partes)].join(' | ');
+  }
+
+  if (err instanceof Error) {
+    const codigo = (err as { code?: string }).code;
+    const explicacion = codigo ? MENSAJES_ERROR.get(codigo) : undefined;
+    if (explicacion) return `${explicacion} [${codigo}]`;
+    return codigo ? `${err.message} [${codigo}]` : err.message || err.name;
+  }
+
+  return String(err);
+}
