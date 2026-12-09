@@ -42,7 +42,7 @@ export function coordenadasValidas(lat: number | null, lon: number | null): bool
 
 /** La nota manda: si empieza con PLANEADA (sin importar mayúsculas), la caja es PLANEADA. */
 export function calcularEstado(nota: string): EstadoCaja {
-  return nota.trim().toUpperCase().startsWith('PLANEADA') ? 'PLANEADA' : 'INSTALADA';
+  return nota.trim().toUpperCase().startsWith('INSTALADA') ? 'INSTALADA' : 'PLANEADA';
 }
 
 /** Traduce una caja de SmartOLT al formato de nuestra tabla. Función pura: no consulta nada. */

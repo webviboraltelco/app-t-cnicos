@@ -19,13 +19,13 @@ const base: SmartOltSplitter = {
 };
 
 describe('aCajaDb', () => {
-  test('caja sana → se guarda sin avisos, INSTALADA', () => {
+   test('caja sana → se guarda sin avisos, PLANEADA (la nota no dice INSTALADA)', () => {
     const r = aCajaDb(base);
     assert.equal(r.ok, true);
     if (!r.ok) return;
     assert.deepEqual(r.avisos, []);
     assert.equal(r.caja.smartoltId, 12);
-    assert.equal(r.caja.estado, 'INSTALADA');
+    assert.equal(r.caja.estado, 'PLANEADA');
     assert.equal(r.caja.nota, null);
   });
 
@@ -67,13 +67,14 @@ describe('aCajaDb', () => {
 });
 
 describe('calcularEstado', () => {
-  test('nota que empieza con PLANEADA → PLANEADA (sin importar mayúsculas ni espacios)', () => {
-    assert.equal(calcularEstado('PLANEADA - plano 2015'), 'PLANEADA');
-    assert.equal(calcularEstado('  planeada'), 'PLANEADA');
+  test('nota que empieza con INSTALADA → INSTALADA (sin importar mayúsculas ni espacios)', () => {
+    assert.equal(calcularEstado('INSTALADA - 2026-12-09'), 'INSTALADA');
+    assert.equal(calcularEstado('  instalada'), 'INSTALADA');
   });
 
-  test('nota vacía o sin PLANEADA al inicio → INSTALADA', () => {
-    assert.equal(calcularEstado(''), 'INSTALADA');
-    assert.equal(calcularEstado('Ubicacion tomada del plano 2015 - verificar GPS en sitio'), 'INSTALADA');
+  test('nota vacía o sin INSTALADA al inicio → PLANEADA', () => {
+    assert.equal(calcularEstado(''), 'PLANEADA');
+    assert.equal(calcularEstado('Ubicacion tomada del plano 2015 - verificar GPS en sitio'), 'PLANEADA');
+    assert.equal(calcularEstado('PLANEADA - plano 2015'), 'PLANEADA');
   });
 });
