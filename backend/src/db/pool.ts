@@ -5,12 +5,10 @@ import { env } from '../config/env.js';
 let pool: pg.Pool | null = null;
 
 /**
- * Devuelve el pool de conexiones a Postgres.
- * Se crea la primera vez que alguien lo pide y luego se reutiliza.
+ * Datos de conexión a Postgres tomados del .env.
+ * La usan el pool (app y batch) y el script de migraciones: una sola fuente de verdad.
  */
-export function obtenerPool(): pg.Pool {
-  if (pool) return pool;
-
+export function configuracionConexion(): pg.ClientConfig {
   const { POSTGRES_HOST, POSTGRES_PORT, POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_DB } = env;
 
   // Aquí se exigen las variables que en env.ts quedaron opcionales
@@ -26,16 +24,28 @@ export function obtenerPool(): pg.Pool {
     throw new Error(`Faltan variables de Postgres en .env: ${faltantes.join(', ')}`);
   }
 
-  pool = new pg.Pool({
+  return {
     host: POSTGRES_HOST,
     port: POSTGRES_PORT,
     user: POSTGRES_USER,
     password: POSTGRES_PASSWORD,
     database: POSTGRES_DB,
-    max: 10,                         // máximo de conexiones abiertas a la vez
-    idleTimeoutMillis: 30_000,       // cierra conexiones que lleven 30s sin uso
-    connectionTimeoutMillis: 5_000,  // si en 5s no conecta, falla (no se queda colgado)
+    connectionTimeoutMillis: 5_000,         // si en 5s no conecta, falla (no se queda colgado)
     application_name: 'plataforma-tecnica', // aparece en Postgres: sabes quién está conectado
+  };
+}
+
+/**
+ * Devuelve el pool de conexiones a Postgres.
+ * Se crea la primera vez que alguien lo pide y luego se reutiliza.
+ */
+export function obtenerPool(): pg.Pool {
+  if (pool) return pool;
+
+  pool = new pg.Pool({
+    ...configuracionConexion(),
+    max: 10,                   // máximo de conexiones abiertas a la vez
+    idleTimeoutMillis: 30_000, // cierra conexiones que lleven 30s sin uso
   });
 
   // Si una conexión inactiva se cae (ej: reiniciaste Docker), sin esto el proceso se cae entero
@@ -54,7 +64,6 @@ export async function cerrarPool(): Promise<void> {
   }
 }
 
-
 // Códigos frecuentes: los de Node (red) y los de Postgres (SQLSTATE)
 const MENSAJES_ERROR = new Map<string, string>([
   ['ECONNREFUSED', 'Postgres no está escuchando. ¿Está prendido el contenedor? (docker compose ps)'],
@@ -67,7 +76,6 @@ const MENSAJES_ERROR = new Map<string, string>([
 /** Convierte cualquier error de conexión en un texto útil, incluso los AggregateError sin mensaje. */
 export function describirErrorDb(err: unknown): string {
   if (err instanceof AggregateError) {
-    // Varios intentos fallidos (IPv4 + IPv6): describimos cada uno y quitamos repetidos
     const partes = err.errors.map(describirErrorDb);
     return [...new Set(partes)].join(' | ');
   }
