@@ -39,6 +39,7 @@ export const splitterSchema = z.object({
   zone_name: texto,
   nr_of_ports: entero,
   first_port_number: entero,
+    note: texto,
 });
 
 export const splittersResponseSchema = z.object({

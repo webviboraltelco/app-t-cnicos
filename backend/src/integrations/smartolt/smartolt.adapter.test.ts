@@ -8,7 +8,7 @@ import type { SmartOltOnu, SmartOltSplitter } from './smartolt.schemas.js';
 function caja(nrDePuertos: number | null, primerPuerto: number | null = 1): SmartOltSplitter {
   return {
     id: '1', name: 'prueba', latitude: null, longitude: null, external_id: '', zone_id: '', zone_name: '',
-    nr_of_ports: nrDePuertos, first_port_number: primerPuerto,
+    nr_of_ports: nrDePuertos, first_port_number: primerPuerto, note: '',
   };
 }
 
