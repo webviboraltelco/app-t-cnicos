@@ -19,7 +19,8 @@
     "clasificar:caja": "tsx --env-file=../.env src/scripts/clasificar-caja.ts",
     "probar:db": "tsx --env-file=../.env src/scripts/probar-db.ts",
     "migrar": "tsx --env-file=../.env src/scripts/migrar.ts",
-    "sincronizar:cajas": "tsx --env-file=../.env src/scripts/sincronizar-cajas.ts"
+    "sincronizar:cajas": "tsx --env-file=../.env src/scripts/sincronizar-cajas.ts",
+    "sincronizar:onus": "tsx --env-file=../.env src/scripts/sincronizar-onus.ts"
   },
   "dependencies": {
     "express": "^5.3.0",

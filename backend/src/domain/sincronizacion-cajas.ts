@@ -54,13 +54,17 @@ export type ResultadoFusible = { seguro: true } | { seguro: false; motivo: strin
  * Antes de marcar cajas como eliminadas: ¿la respuesta de SmartOLT es creíble?
  * Si llegan muchas menos de las que tenemos, es más probable un fallo de SmartOLT que un borrado masivo.
  */
-export function evaluarFusible(vigentesGuardadas: number, recibidas: number): ResultadoFusible {
+/**
+ * Antes de marcar como eliminados: ¿la respuesta de SmartOLT es creíble?
+ * Si llegan muchos menos de los que tenemos, es más probable un fallo de SmartOLT que un borrado masivo.
+ */
+export function evaluarFusible(vigentesGuardadas: number, recibidas: number, entidad = 'cajas'): ResultadoFusible {
   if (vigentesGuardadas === 0) return { seguro: true }; // primera sincronización: nada que comparar
   const minimo = Math.ceil(vigentesGuardadas * MINIMO_CAJAS_RECIBIDAS);
   if (recibidas < minimo) {
     return {
       seguro: false,
-      motivo: `SmartOLT devolvió ${recibidas} cajas y tenemos ${vigentesGuardadas} vigentes (mínimo aceptable: ${minimo}). Posible fallo de SmartOLT: no se elimina nada.`,
+      motivo: `SmartOLT devolvió ${recibidas} ${entidad} y tenemos ${vigentesGuardadas} vigentes (mínimo aceptable: ${minimo}). Posible fallo de SmartOLT: no se elimina nada.`,
     };
   }
   return { seguro: true };
