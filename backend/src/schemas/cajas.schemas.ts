@@ -16,7 +16,7 @@ export const cajaResumenSchema = registro.register(
   z.object({
     id: z.number().int().openapi({ example: 3 }),
     nombre: z.string().openapi({ example: 'betania' }),
-    estado: z.enum(['PLANEADA', 'INSTALADA']),
+    estado: z.enum(['PLANEADA', 'INSTALADA']).openapi({ example: 'INSTALADA' }),
     zona: z.string().nullable().openapi({ example: 'La Campina' }),
     lat: z.number().nullable().openapi({ description: 'null = sin coordenadas válidas', example: 6.0805 }),
     lon: z.number().nullable().openapi({ example: -75.3349 }),
@@ -29,7 +29,7 @@ export const cajaResumenSchema = registro.register(
 export const cajasListaSchema = registro.register(
   'CajasLista',
   z.object({
-    total: z.number().int(),
+    total: z.number().int().openapi({ example: 1 }),
     cajas: z.array(cajaResumenSchema),
   }),
 );
@@ -67,8 +67,10 @@ registro.registerPath({
   path: '/api/interna/cajas',
   tags: ['Cajas'],
   summary: 'Lista de cajas vigentes con su disponibilidad',
+  security: [{ [tokenInterno.name]: [] }],
   responses: {
     200: { description: 'Cajas', content: { 'application/json': { schema: cajasListaSchema } } },
+    401: { description: 'Falta el token o es inválido', content: { 'application/json': { schema: errorSchema } } },
   },
 });
 
@@ -77,10 +79,12 @@ registro.registerPath({
   path: '/api/interna/cajas/{id}/puertos',
   tags: ['Cajas'],
   summary: 'Puertos de una caja con su estado',
+  security: [{ [tokenInterno.name]: [] }],
   request: { params: cajaIdParamsSchema },
   responses: {
     200: { description: 'Caja y sus puertos', content: { 'application/json': { schema: cajaPuertosSchema } } },
     400: { description: 'Id inválido', content: { 'application/json': { schema: errorSchema } } },
+    401: { description: 'Falta el token o es inválido', content: { 'application/json': { schema: errorSchema } } },
     404: { description: 'La caja no existe', content: { 'application/json': { schema: errorSchema } } },
   },
 });
