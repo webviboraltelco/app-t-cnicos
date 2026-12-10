@@ -34,6 +34,7 @@ const envSchema = z.object({
   POSTGRES_USER: opcional(z.string().min(1)),
   POSTGRES_PASSWORD: opcional(z.string().min(20, 'La contraseña de Postgres es muy corta (mínimo 20 caracteres)')),
   POSTGRES_DB: opcional(z.string().min(1)),
+  API_TOKEN_INTERNO: opcional(z.string().min(32, 'El token interno debe tener al menos 32 caracteres')),
 });
 
 const parsed = envSchema.safeParse(process.env);

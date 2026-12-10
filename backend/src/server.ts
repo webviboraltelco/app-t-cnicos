@@ -2,6 +2,7 @@
 import { createApp } from './app.js';
 import { env } from './config/env.js';
 import { logger } from './utils/logger.js';
+import { cerrarPool } from './db/pool.js';
 
 const app = createApp();
 
@@ -11,7 +12,8 @@ const server = app.listen(env.PORT, () => {
 
 function shutdown(signal: string) {
   logger.info(`${signal} recibido, cerrando el servidor...`);
-  server.close(() => {
+  server.close(async () => {
+    await cerrarPool(); // devolver las conexiones a Postgres
     logger.info('Servidor cerrado');
     process.exit(0);
   });
