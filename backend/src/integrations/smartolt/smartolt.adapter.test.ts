@@ -13,10 +13,12 @@ function caja(nrDePuertos: number | null, primerPuerto: number | null = 1): Smar
 }
 
 /** ONU de prueba con su contrato y su puerto (datos inventados). */
+/** ONU de prueba con su contrato y su puerto (datos inventados). */
 function onu(contrato: string, puerto: string): SmartOltOnu {
   return {
     unique_external_id: '', sn: '', olt_id: '', olt_name: '', board: '', port: '', onu: '',
     zone_id: '', zone_name: '', address: contrato, odb_name: 'prueba', odb_port: puerto,
+    status: '', signal_1490: '', authorization_date: '',
   };
 }
 
@@ -39,6 +41,7 @@ describe('armarPuertos', () => {
     const r = armarPuertos(caja(8), [onu('33926', '')]);
     assert.equal(r.anomalias.length, 1);
     assert.equal(r.anomalias[0]!.tipo, 'SIN_PUERTO');
+    
   });
 
   // TODO: caso C → ONU en el puerto 12 de una caja de 8 → anomalía PUERTO_INEXISTENTE

@@ -64,6 +64,10 @@ export const ONU_CAMPOS = [
   'address',
   'odb_name',
   'odb_port',
+  'status',
+  'signal_1490',
+  'authorization_date',
+
 ] as const;
 
 export const onuSchema = z.object({
@@ -79,6 +83,9 @@ export const onuSchema = z.object({
   address: texto,
   odb_name: texto,
   odb_port: texto,
+  status: texto,
+  signal_1490: texto,
+  authorization_date: texto,
 });
 
 export const onusPageResponseSchema = z.object({
