@@ -20,6 +20,7 @@
     "probar:db": "tsx --env-file=../.env src/scripts/probar-db.ts",
     "migrar": "tsx --env-file=../.env src/scripts/migrar.ts",
     "sincronizar:cajas": "tsx --env-file=../.env src/scripts/sincronizar-cajas.ts",
+    "verificar:contratos": "tsx --env-file=../.env src/scripts/verificar-contratos.ts",
     "sincronizar:onus": "tsx --env-file=../.env src/scripts/sincronizar-onus.ts"
   },
   "dependencies": {
