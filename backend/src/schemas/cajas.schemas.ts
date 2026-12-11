@@ -1,7 +1,7 @@
 // archivo: backend/src/schemas/cajas.schemas.ts
 // Forma de lo que ENTRA y SALE de la API de cajas. Sirven para validar y para la documentación.
 import { z } from 'zod';
-import { registro, tokenInterno } from '../docs/openapi.js';
+import { registro, sesionCookie, tokenInterno } from '../docs/openapi.js';
 
 const ESTADOS_PUERTO = ['LIBRE', 'OCUPADO', 'SUSPENDIDO', 'RECUPERABLE', 'POR_CORREGIR', 'SIN_VERIFICAR'] as const;
 
@@ -67,7 +67,7 @@ registro.registerPath({
   path: '/api/interna/cajas',
   tags: ['Cajas'],
   summary: 'Lista de cajas vigentes con su disponibilidad',
-  security: [{ [tokenInterno.name]: [] }],
+  security: [{ [tokenInterno.name]: [] }, { [sesionCookie.name]: [] }],
   responses: {
     200: { description: 'Cajas', content: { 'application/json': { schema: cajasListaSchema } } },
     401: { description: 'Falta el token o es inválido', content: { 'application/json': { schema: errorSchema } } },

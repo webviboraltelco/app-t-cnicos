@@ -50,3 +50,18 @@ export async function buscarPorUsuario(db: pg.Pool | pg.ClientBase, usuario: str
   );
   return rows[0] ? aUsuario(rows[0]) : null;
 }
+
+
+export async function buscarPorId(db: pg.Pool | pg.ClientBase, id: number): Promise<Usuario | null> {
+  const { rows } = await db.query<FilaUsuario>(
+    `SELECT id, usuario, nombre, rol, activo, contrasena_hash
+       FROM usuarios
+      WHERE id = $1`,
+    [id],
+  );
+  return rows[0] ? aUsuario(rows[0]) : null;
+}
+
+export async function registrarIngreso(db: pg.Pool | pg.ClientBase, id: number): Promise<void> {
+  await db.query('UPDATE usuarios SET ultimo_ingreso_en = now() WHERE id = $1', [id]);
+}

@@ -4,6 +4,7 @@ import { Router } from 'express';
 import swaggerUi from 'swagger-ui-express';
 import { generarDocumentoOpenApi } from '../docs/openapi.js';
 import '../schemas/cajas.schemas.js'; // registra los schemas y rutas de cajas en la documentación
+import '../schemas/auth.schemas.js';
 
 export const docsRouter = Router();
 const documento = generarDocumentoOpenApi();

@@ -28,3 +28,11 @@ export function generarDocumentoOpenApi() {
     servers: [{ url: '/' }],
   });
 }
+
+// La cookie de sesión (Swagger la envía sola después de hacer login desde /docs)
+export const sesionCookie = registro.registerComponent('securitySchemes', 'sesion', {
+  type: 'apiKey',
+  in: 'cookie',
+  name: 'sesion',
+  description: 'Cookie httpOnly que entrega POST /api/auth/login',
+});

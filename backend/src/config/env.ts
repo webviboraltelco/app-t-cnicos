@@ -39,6 +39,8 @@ const envSchema = z.object({
   REDIS_HOST: z.string().min(1).default('localhost'),
   REDIS_PORT: z.coerce.number().int().positive().default(6379),
   REDIS_PASSWORD: opcional(z.string().min(20, 'La contraseña de Redis es muy corta (mínimo 20 caracteres)')),
+    // Firma de las sesiones (JWT) de las personas que inician sesión
+  JWT_SECRETO: opcional(z.string().min(32, 'El secreto de las sesiones debe tener al menos 32 caracteres')),
 });
 
 const parsed = envSchema.safeParse(process.env);

@@ -1,13 +1,15 @@
 // archivo: backend/src/app.ts
+import cookieParser from 'cookie-parser';
 import express from 'express';
 import helmet from 'helmet';
 import { isProduction } from './config/env.js';
+import { requiereAutenticacion } from './middlewares/autenticacion.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 import { notFound } from './middlewares/notFound.js';
+import { authRouter } from './routes/auth.routes.js';
 import { cajasRouter } from './routes/cajas.routes.js';
 import { docsRouter } from './routes/docs.routes.js';
 import { healthRouter } from './routes/health.routes.js';
-import { requiereToken } from './middlewares/requiereToken.js';
 
 export function createApp() {
   const app = express();
@@ -15,11 +17,13 @@ export function createApp() {
   app.disable('x-powered-by');
   app.use(helmet());
   app.use(express.json({ limit: '100kb' }));
+  app.use(cookieParser());
 
   app.use('/api/health', healthRouter);
+  app.use('/api/auth', authRouter);
 
-    // API interna: todo lo que cuelga de /api/interna exige el token
-  app.use('/api/interna', requiereToken);
+  // API interna: sistemas (token fijo) o personas (sesión)
+  app.use('/api/interna', requiereAutenticacion);
   app.use('/api/interna/cajas', cajasRouter);
 
   // La documentación interna solo existe en desarrollo
