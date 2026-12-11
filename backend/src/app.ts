@@ -10,6 +10,7 @@ import { authRouter } from './routes/auth.routes.js';
 import { cajasRouter } from './routes/cajas.routes.js';
 import { docsRouter } from './routes/docs.routes.js';
 import { healthRouter } from './routes/health.routes.js';
+import { sinCache } from './middlewares/sinCache.js';
 
 export function createApp() {
   const app = express();
@@ -18,6 +19,7 @@ export function createApp() {
   app.use(helmet());
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
+  app.use('/api', sinCache);
 
   app.use('/api/health', healthRouter);
   app.use('/api/auth', authRouter);
