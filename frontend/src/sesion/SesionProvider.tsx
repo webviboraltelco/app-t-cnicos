@@ -3,9 +3,11 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { cerrarSesion, iniciarSesion, obtenerUsuarioActual } from '../api/auth'
 import { ErrorApi } from '../api/cliente'
 import { SesionContext, type EstadoSesion } from './contexto'
+import { useQueryClient } from '@tanstack/react-query'
 
 export function SesionProvider({ children }: { children: ReactNode }) {
   const [sesion, setSesion] = useState<EstadoSesion>({ estado: 'cargando' })
+  const clienteConsultas = useQueryClient()
 
   // Al abrir la app: ¿ya hay una cookie de sesión válida?
   useEffect(() => {
@@ -33,11 +35,11 @@ export function SesionProvider({ children }: { children: ReactNode }) {
     try {
       await cerrarSesion()
     } catch (error) {
-      // 401 = la sesión ya había vencido: para nosotros eso también es "salir"
       if (!(error instanceof ErrorApi && error.estado === 401)) throw error
     }
+    clienteConsultas.clear() // borra de memoria todos los datos del usuario anterior
     setSesion({ estado: 'anonimo' })
-  }, [])
+  }, [clienteConsultas])
 
   const valor = useMemo(() => ({ sesion, entrar, salir }), [sesion, entrar, salir])
 

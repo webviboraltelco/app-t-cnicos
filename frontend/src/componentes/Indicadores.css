@@ -1,0 +1,6 @@
+/* archivo: frontend/src/componentes/Indicadores.css */
+.indicadores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); /* 4 en escritorio, 2 o 1 en celular */
+  gap: 12px;
+}
