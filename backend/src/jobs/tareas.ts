@@ -1,0 +1,45 @@
+// archivo: backend/src/jobs/tareas.ts
+// Lo que hace cada tarea. Reutiliza los mismos servicios que los scripts manuales.
+import { obtenerPool } from '../db/pool.js';
+import { SmartOltClient } from '../integrations/smartolt/smartolt.client.js';
+import type { SmartOltOnu } from '../integrations/smartolt/smartolt.schemas.js';
+import { ScordsoftClient } from '../integrations/scordsoft/scordsoft.client.js';
+import { aEstadosInternet } from '../integrations/scordsoft/scordsoft.adapter.js';
+import { WisproClient } from '../integrations/wispro/wispro.client.js';
+import { aEstadoWispro } from '../integrations/wispro/wispro.adapter.js';
+import { sincronizarCajas } from '../services/sincronizar-cajas.service.js';
+import { sincronizarOnus } from '../services/sincronizar-onus.service.js';
+import { verificarContratos } from '../services/verificar-contratos.service.js';
+
+/** Cajas y después ONU. Devuelve un resumen corto para el log. */
+export async function tareaSincronizarRed() {
+  const smartolt = SmartOltClient.desdeEnv();
+  const pool = obtenerPool();
+
+  const cajas = await sincronizarCajas(pool, await smartolt.listarSplitters());
+
+  const onus: SmartOltOnu[] = [];
+  for await (const pagina of smartolt.listarOnus()) onus.push(...pagina);
+  const r = await sincronizarOnus(pool, onus);
+
+  return {
+    cajas: { recibidas: cajas.recibidas, cambios: cajas.cambios, fusibleSeguro: cajas.fusible.seguro },
+    onus: { recibidas: r.recibidas, eliminadas: r.eliminadas, fusibleSeguro: r.fusible.seguro },
+  };
+}
+
+export async function tareaVerificarContratos() {
+  const wispro = WisproClient.desdeEnv();
+  const scordsoft = ScordsoftClient.desdeEnv();
+
+  const r = await verificarContratos(obtenerPool(), {
+    wispro: async (contrato) => {
+      const estado = aEstadoWispro(await wispro.buscarPorNumeroContrato(contrato));
+      if (estado === 'SIN_RESPUESTA') throw new Error('respuesta vacía');
+      return estado;
+    },
+    scordsoft: async (contrato) => aEstadosInternet(await scordsoft.serviciosDeContrato(contrato)),
+  });
+
+  return { total: r.total, completos: r.completos, conError: r.conError.length };
+}

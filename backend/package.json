@@ -22,12 +22,16 @@
     "sincronizar:cajas": "tsx --env-file=../.env src/scripts/sincronizar-cajas.ts",
     "verificar:contratos": "tsx --env-file=../.env src/scripts/verificar-contratos.ts",
     "disponibilidad:caja": "tsx --env-file=../.env src/scripts/disponibilidad-caja.ts",
+    "worker": "tsx --env-file=../.env src/jobs/worker.ts",
+    "crear:usuario": "tsx --env-file=../.env src/scripts/crear-usuario.ts",
     "sincronizar:onus": "tsx --env-file=../.env src/scripts/sincronizar-onus.ts"
   },
   "dependencies": {
     "@asteasolutions/zod-to-openapi": "^9.1.0",
+    "bullmq": "^6.7.13",
     "express": "^5.3.0",
     "helmet": "^8.3.0",
+    "ioredis": "^6.1.1",
     "node-pg-migrate": "^9.0.1",
     "pg": "^8.23.1",
     "pino": "^10.4.0",

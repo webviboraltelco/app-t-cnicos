@@ -35,6 +35,10 @@ const envSchema = z.object({
   POSTGRES_PASSWORD: opcional(z.string().min(20, 'La contraseña de Postgres es muy corta (mínimo 20 caracteres)')),
   POSTGRES_DB: opcional(z.string().min(1)),
   API_TOKEN_INTERNO: opcional(z.string().min(32, 'El token interno debe tener al menos 32 caracteres')),
+    // ===== Redis (cola de tareas) =====
+  REDIS_HOST: z.string().min(1).default('localhost'),
+  REDIS_PORT: z.coerce.number().int().positive().default(6379),
+  REDIS_PASSWORD: opcional(z.string().min(20, 'La contraseña de Redis es muy corta (mínimo 20 caracteres)')),
 });
 
 const parsed = envSchema.safeParse(process.env);
