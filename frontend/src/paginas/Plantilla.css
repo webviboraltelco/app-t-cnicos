@@ -1,0 +1,17 @@
+/* archivo: frontend/src/paginas/Plantilla.css */
+.plantilla {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.plantilla__contenido {
+  flex: 1;
+  padding: 16px 24px;
+}
+
+@media (max-width: 480px) {
+  .plantilla__contenido {
+    padding: 12px 16px;
+  }
+}
