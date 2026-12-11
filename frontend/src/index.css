@@ -1,0 +1,23 @@
+/* archivo: frontend/src/index.css */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--fuente);
+  font-size: 14px;
+  color: var(--color-tinta);
+  background: var(--color-fondo);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+a {
+  color: var(--color-primario);
+}

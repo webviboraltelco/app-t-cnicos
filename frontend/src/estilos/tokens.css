@@ -1,0 +1,34 @@
+/* archivo: frontend/src/estilos/tokens.css */
+:root {
+  /* Base */
+  --fuente: 'Inter Variable', system-ui, sans-serif;
+  --color-tinta: #1f1e1d;
+  --color-suave: #6b6a65;
+  --color-borde: #e3e1da;
+  --color-borde-fuerte: #d3d1c7;
+  --color-fondo: #f6f5f1;
+  --color-superficie: #ffffff;
+  --color-primario: #0c447c;
+  --color-primario-hover: #08305a;
+  --color-marca: #ef9f27;
+  --color-error-fondo: #fcebe9;
+  --color-error-texto: #8e1f17;
+
+  /* Estados de los puertos (fondo / texto) */
+  --puerto-ocupado-fondo: #c9dcf2;
+  --puerto-ocupado-texto: #0c447c;
+  --puerto-libre-fondo: #cdebd5;
+  --puerto-libre-texto: #1e5b2e;
+  --puerto-suspendido-fondo: #f8dfa6;
+  --puerto-suspendido-texto: #7a4b00;
+  --puerto-recuperable-fondo: #fbd2b5;
+  --puerto-recuperable-texto: #8a3a0a;
+  --puerto-por-corregir-fondo: #f6c9c4;
+  --puerto-por-corregir-texto: #8e1f17;
+  --puerto-sin-verificar-fondo: #e2e1db;
+  --puerto-sin-verificar-texto: #4a4944;
+
+  /* Medidas */
+  --radio: 12px;
+  --radio-control: 8px;
+}
