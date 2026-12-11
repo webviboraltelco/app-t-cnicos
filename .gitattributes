@@ -1,5 +1,3 @@
-* text=auto eol=lf
-
 # archivo: plataforma-tecnica/.gitattributes
 # Todo archivo de texto se guarda en Git con finales de línea LF (los de Linux, como el VPS)
 * text=auto eol=lf
