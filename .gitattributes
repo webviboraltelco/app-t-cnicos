@@ -1,1 +1,12 @@
 * text=auto eol=lf
+
+# archivo: plataforma-tecnica/.gitattributes
+# Todo archivo de texto se guarda en Git con finales de línea LF (los de Linux, como el VPS)
+* text=auto eol=lf
+
+# Archivos binarios: Git no debe tocarlos nunca
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.woff2 binary
