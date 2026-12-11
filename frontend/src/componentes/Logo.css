@@ -1,0 +1,8 @@
+/* archivo: frontend/src/componentes/Logo.css */
+.logo {
+  display: block;
+  width: auto;          /* el ancho sale de la proporción real del archivo */
+  max-width: 100%;      /* nunca más ancho que su contenedor (celular) */
+  align-self: flex-start; /* dentro de un flex: no estirarse */
+  object-fit: contain;  /* si algo lo fuerza, se encoge sin deformarse */
+}
