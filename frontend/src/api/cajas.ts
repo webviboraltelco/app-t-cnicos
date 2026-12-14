@@ -11,7 +11,7 @@ export type CajaResumen = {
   zona: string | null
   lat: number | null // null = sin ubicación en SmartOLT (va a "Por corregir")
   lon: number | null
-  numeroPuertos: number
+  numeroPuertos: number | null
   libres: number
   vendibles: number
 }

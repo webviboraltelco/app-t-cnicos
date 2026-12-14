@@ -1,0 +1,51 @@
+/* archivo: frontend/src/paginas/PaginaMapa.css */
+.pagina-mapa {
+  display: grid;
+  gap: 16px;
+}
+
+.pagina-mapa__error {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--color-error-texto);
+}
+
+.pagina-mapa__cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px; /* mapa flexible + panel fijo */
+  gap: 16px;
+  align-items: start;
+}
+
+.pagina-mapa__panel {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+}
+
+.pagina-mapa__titulo {
+  margin: 0;
+  font-size: 20px;
+  overflow-wrap: anywhere; /* nombres largos como 25_Splitter_campina_lote_106 */
+}
+
+.pagina-mapa__dato {
+  margin: 0;
+}
+
+.pagina-mapa__nota {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-suave);
+}
+
+/* Celular y tablet: el panel pasa debajo del mapa */
+@media (max-width: 900px) {
+  .pagina-mapa__cuerpo {
+    grid-template-columns: 1fr;
+  }
+}

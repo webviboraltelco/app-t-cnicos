@@ -9,11 +9,15 @@ export default defineConfig({
     apply: 'serve',
   },
   plugins: [react()],
+  optimizeDeps: {
+    // MapLibre carga su Web Worker desde su propia carpeta (dist/).
+    // Si Vite lo reempaqueta, lo mueve de lugar y el worker no se encuentra.
+    exclude: ['maplibre-gl'],
+  },
   server: {
     port: 5173,
-    strictPort: true, // si el 5173 está ocupado, falla en vez de cambiar de puerto en silencio
+    strictPort: true,
     proxy: {
-      // todo lo que empiece por /api se reenvía al backend
       '/api': {
         target: 'http://localhost:4000',
       },
