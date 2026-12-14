@@ -17,8 +17,8 @@ export type NombreTarea = (typeof TAREAS)[keyof typeof TAREAS];
 
 /** Cada cuánto corre cada tarea (acordado: red cada 10 min, contratos cada hora). */
 export const FRECUENCIAS_MS: Record<NombreTarea, number> = {
-  [TAREAS.SINCRONIZAR_RED]: 10 * 60_000,
-  [TAREAS.VERIFICAR_CONTRATOS]: 60 * 60_000,
+  [TAREAS.SINCRONIZAR_RED]: 5 * 60_000,
+  [TAREAS.VERIFICAR_CONTRATOS]: 5 * 60_000,
 };
 
 export function conexionRedis(): ConnectionOptions {
