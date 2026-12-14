@@ -9,7 +9,12 @@ import { WisproClient } from '../integrations/wispro/wispro.client.js';
 import { aEstadoWispro } from '../integrations/wispro/wispro.adapter.js';
 import { sincronizarCajas } from '../services/sincronizar-cajas.service.js';
 import { sincronizarOnus } from '../services/sincronizar-onus.service.js';
-import { verificarContratos } from '../services/verificar-contratos.service.js';
+import {
+  verificarContratos,
+  type Consultores,
+  type ResumenVerificacion,
+} from '../services/verificar-contratos.service.js';
+import type { DatosVerificarCaja } from './definiciones.js';
 
 /** Cajas y después ONU. Devuelve un resumen corto para el log. */
 export async function tareaSincronizarRed() {
@@ -28,18 +33,31 @@ export async function tareaSincronizarRed() {
   };
 }
 
-export async function tareaVerificarContratos() {
+/** Cómo preguntar a Wispro y Scordsoft. Lo comparten la verificación general y la de una caja. */
+function crearConsultores(): Consultores {
   const wispro = WisproClient.desdeEnv();
   const scordsoft = ScordsoftClient.desdeEnv();
-
-  const r = await verificarContratos(obtenerPool(), {
+  return {
     wispro: async (contrato) => {
       const estado = aEstadoWispro(await wispro.buscarPorNumeroContrato(contrato));
       if (estado === 'SIN_RESPUESTA') throw new Error('respuesta vacía');
       return estado;
     },
     scordsoft: async (contrato) => aEstadosInternet(await scordsoft.serviciosDeContrato(contrato)),
-  });
+  };
+}
 
+/** Resumen corto: para el log y para la respuesta de la API (nunca datos de clientes). */
+function resumir(r: ResumenVerificacion) {
   return { total: r.total, completos: r.completos, conError: r.conError.length };
+}
+
+export async function tareaVerificarContratos() {
+  return resumir(await verificarContratos(obtenerPool(), crearConsultores()));
+}
+
+/** "Verificar ahora": solo los contratos de una caja. */
+export async function tareaVerificarCaja({ cajaId }: DatosVerificarCaja) {
+  const r = await verificarContratos(obtenerPool(), crearConsultores(), { cajaId });
+  return { cajaId, ...resumir(r) };
 }
