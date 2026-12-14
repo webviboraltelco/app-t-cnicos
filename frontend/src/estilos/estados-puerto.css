@@ -1,0 +1,25 @@
+/* archivo: frontend/src/estilos/estados-puerto.css */
+.estado-puerto--ocupado {
+  background: var(--puerto-ocupado-fondo);
+  color: var(--puerto-ocupado-texto);
+}
+.estado-puerto--libre {
+  background: var(--puerto-libre-fondo);
+  color: var(--puerto-libre-texto);
+}
+.estado-puerto--suspendido {
+  background: var(--puerto-suspendido-fondo);
+  color: var(--puerto-suspendido-texto);
+}
+.estado-puerto--recuperable {
+  background: var(--puerto-recuperable-fondo);
+  color: var(--puerto-recuperable-texto);
+}
+.estado-puerto--por-corregir {
+  background: var(--puerto-por-corregir-fondo);
+  color: var(--puerto-por-corregir-texto);
+}
+.estado-puerto--sin-verificar {
+  background: var(--puerto-sin-verificar-fondo);
+  color: var(--puerto-sin-verificar-texto);
+}

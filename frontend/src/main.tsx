@@ -9,6 +9,7 @@ import './estilos/tokens.css'
 import './index.css'
 import App from './App'
 import { SesionProvider } from './sesion/SesionProvider'
+import './estilos/estados-puerto.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

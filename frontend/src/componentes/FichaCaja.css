@@ -1,0 +1,188 @@
+/* archivo: frontend/src/componentes/FichaCaja.css */
+.ficha {
+  display: grid;
+  gap: 12px;
+}
+
+.ficha__encabezado {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ficha__titulo {
+  margin: 0;
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+
+.ficha__subtitulo {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--color-suave);
+}
+
+.ficha__estado {
+  flex: none;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ficha__estado--instalada {
+  background: #e6f1fb;
+  color: var(--color-primario);
+}
+
+.ficha__estado--planeada {
+  background: var(--puerto-sin-verificar-fondo);
+  color: var(--puerto-sin-verificar-texto);
+}
+
+.ficha__problema,
+.ficha__aviso {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--radio-control);
+  font-size: 13px;
+  background: var(--color-error-fondo);
+  color: var(--color-error-texto);
+}
+
+.ficha__puertos {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ficha__puerto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.ficha__leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: var(--color-suave);
+}
+
+.ficha__leyenda li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ficha__muestra {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.ficha__lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ficha__fila {
+  padding: 8px 0;
+  border-top: 1px solid var(--color-borde);
+}
+
+.ficha__fila-principal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.ficha__etiqueta {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.ficha__motivo {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--color-suave);
+}
+
+.ficha__nota {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-suave);
+}
+
+.ficha__error {
+  display: grid;
+  gap: 8px;
+  color: var(--color-error-texto);
+}
+
+.ficha__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ficha__boton {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: var(--radio-control);
+  background: var(--color-primario);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ficha__boton:hover {
+  background: var(--color-primario-hover);
+  color: #fff;
+}
+
+.ficha__boton--secundario {
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde-fuerte);
+  color: var(--color-tinta);
+  font-weight: 500;
+}
+
+.ficha__boton--secundario:hover {
+  background: var(--color-fondo);
+  color: var(--color-tinta);
+}
+
+/* Celular: puertos en 2 filas de 4, más grandes para el dedo */
+@media (max-width: 480px) {
+  .ficha__puertos {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .ficha__puerto {
+    height: 48px;
+  }
+  .ficha__boton {
+    flex: 1;
+    justify-content: center;
+    height: 48px;
+  }
+}

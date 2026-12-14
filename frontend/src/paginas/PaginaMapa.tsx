@@ -7,6 +7,7 @@ import { MapaCajas } from '../componentes/MapaCajas'
 import { useCajas } from '../consultas/useCajas'
 import { calcularIndicadores } from '../dominio/indicadores'
 import './PaginaMapa.css'
+import { FichaCaja } from '../componentes/FichaCaja'
 
 /** "3" → 3; "abc", "-1" o "3.5" → null. La URL la puede escribir cualquiera: se valida. */
 function leerId(texto: string | undefined): number | null {
@@ -49,17 +50,9 @@ export function PaginaMapa() {
         <div className="pagina-mapa__cuerpo">
           <MapaCajas cajas={data.cajas} idSeleccionada={idSeleccionada} alSeleccionar={seleccionar} />
 
-          <aside className="pagina-mapa__panel" aria-label="Caja seleccionada">
-            {cajaSeleccionada ? (
-              <>
-                <h2 className="pagina-mapa__titulo">{cajaSeleccionada.nombre}</h2>
-                <p className="pagina-mapa__dato">
-                  {cajaSeleccionada.estado} · {cajaSeleccionada.numeroPuertos ?? 'sin capacidad'} puertos ·{' '}
-                  {cajaSeleccionada.vendibles} vendibles
-                </p>
-                <p className="pagina-mapa__nota">La ficha con los puertos llega en el paso 4.</p>
-                <Link to="/">Cerrar</Link>
-              </>
+           <aside className="pagina-mapa__panel" aria-label="Caja seleccionada">
+            {idSeleccionada !== null && cajaSeleccionada ? (
+              <FichaCaja idCaja={idSeleccionada} />
             ) : id !== undefined ? (
               <>
                 <p className="pagina-mapa__dato">No encontramos esa caja. Revisa el enlace.</p>
