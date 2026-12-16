@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { env } from '../../config/env.js';
 import { logger } from '../../utils/logger.js';
+import { leerLimites, type ConsumoSmartOlt } from './smartolt.limites.js';
 import {
   errorResponseSchema,
   ONU_CAMPOS,
@@ -34,6 +35,8 @@ const conJitter = (ms: number) => ms + Math.floor(Math.random() * 500);
 export class SmartOltClient {
   private readonly baseUrl: string;
   private readonly apiKey: string;
+  /** Llamadas hechas por ESTE cliente y el último cupo que informó SmartOLT. */
+  private consumoActual: ConsumoSmartOlt = { llamadas: 0, restantesEnLaHora: null, limitePorHora: null };
 
   constructor(subdomain: string, apiKey: string) {
     this.baseUrl = `https://${subdomain}.smartolt.com/api`;
@@ -70,6 +73,8 @@ export class SmartOltClient {
         await esperar(conJitter(1000 * 2 ** intento));
         continue;
       }
+
+      this.registrarConsumo(respuesta); // toda respuesta gasta cupo, también los 429 y 5xx
 
       // Límite de uso: esperamos lo que diga Retry-After.
       if (respuesta.status === 429) {
@@ -108,6 +113,21 @@ export class SmartOltClient {
     }
 
     throw new SmartOltError(`No se pudo completar la petición a ${ruta}`);
+  }
+
+  private registrarConsumo(respuesta: Response): void {
+    const { limite, restantes } = leerLimites(respuesta.headers);
+    this.consumoActual = {
+      llamadas: this.consumoActual.llamadas + 1,
+      // si una respuesta no trae el encabezado, conservamos el último valor conocido
+      restantesEnLaHora: restantes ?? this.consumoActual.restantesEnLaHora,
+      limitePorHora: limite ?? this.consumoActual.limitePorHora,
+    };
+  }
+
+  /** Cuántas llamadas hizo este cliente y cuánto cupo queda según SmartOLT. */
+  consumo(): ConsumoSmartOlt {
+    return { ...this.consumoActual };
   }
 
   /** Lista todos los splitters (cajas NAP). */

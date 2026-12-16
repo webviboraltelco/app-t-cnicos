@@ -3,7 +3,8 @@
 import type { ConnectionOptions } from 'bullmq';
 import { env } from '../config/env.js';
 
-// Se re-exportan para que los imports existentes desde './config.js' sigan funcionando
+// Se re-exportan para que los imports existentes desde './config.js' sigan funcionando.
+// OJO: no declarar aquí nada con el mismo nombre (TAREAS, FRECUENCIAS_MS…): taparía a definiciones.ts sin avisar.
 export * from './definiciones.js';
 
 export function conexionRedis(): ConnectionOptions {

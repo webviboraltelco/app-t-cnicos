@@ -22,8 +22,8 @@ export type TareaProgramada = typeof TAREAS.SINCRONIZAR_RED | typeof TAREAS.VERI
 
 /** Cada cuánto corre cada tarea programada (acordado: red cada 10 min, contratos cada 15 min). */
 export const FRECUENCIAS_MS: Record<TareaProgramada, number> = {
-  [TAREAS.SINCRONIZAR_RED]: 5 * 60_000,
-  [TAREAS.VERIFICAR_CONTRATOS]: 5 * 60_000,
+  [TAREAS.SINCRONIZAR_RED]: 15 * 60_000,
+  [TAREAS.VERIFICAR_CONTRATOS]: 15 * 60_000,
 };
 
 /** "Verificar ahora": como máximo una verificación por caja cada 60 s. */

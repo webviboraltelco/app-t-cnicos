@@ -2,6 +2,7 @@
 // Lo que hace cada tarea. Reutiliza los mismos servicios que los scripts manuales.
 import { obtenerPool } from '../db/pool.js';
 import { SmartOltClient } from '../integrations/smartolt/smartolt.client.js';
+import { cupoBajo } from '../integrations/smartolt/smartolt.limites.js';
 import type { SmartOltOnu } from '../integrations/smartolt/smartolt.schemas.js';
 import { ScordsoftClient } from '../integrations/scordsoft/scordsoft.client.js';
 import { aEstadosInternet } from '../integrations/scordsoft/scordsoft.adapter.js';
@@ -14,6 +15,7 @@ import {
   type Consultores,
   type ResumenVerificacion,
 } from '../services/verificar-contratos.service.js';
+import { logger } from '../utils/logger.js';
 import type { DatosVerificarCaja } from './definiciones.js';
 
 /** Cajas y después ONU. Devuelve un resumen corto para el log. */
@@ -27,9 +29,16 @@ export async function tareaSincronizarRed() {
   for await (const pagina of smartolt.listarOnus()) onus.push(...pagina);
   const r = await sincronizarOnus(pool, onus);
 
+  // Fase 0: cuánto cupo de SmartOLT gastó esta sincronización y cuánto queda en la hora
+  const consumo = smartolt.consumo();
+  if (cupoBajo(consumo)) {
+    logger.warn({ consumo }, '⚠️ Queda poco cupo de la API de SmartOLT en esta hora');
+  }
+
   return {
     cajas: { recibidas: cajas.recibidas, cambios: cajas.cambios, fusibleSeguro: cajas.fusible.seguro },
     onus: { recibidas: r.recibidas, eliminadas: r.eliminadas, fusibleSeguro: r.fusible.seguro },
+    smartolt: consumo,
   };
 }
 
