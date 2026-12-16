@@ -17,8 +17,9 @@ import {
 } from '../services/verificar-contratos.service.js';
 import { logger } from '../utils/logger.js';
 import type { DatosVerificarCaja } from './definiciones.js';
+import { registrarPotencias } from '../services/registrar-potencias.service.js';
 
-/** Cajas y después ONU. Devuelve un resumen corto para el log. */
+
 export async function tareaSincronizarRed() {
   const smartolt = SmartOltClient.desdeEnv();
   const pool = obtenerPool();
@@ -29,15 +30,27 @@ export async function tareaSincronizarRed() {
   for await (const pagina of smartolt.listarOnus()) onus.push(...pagina);
   const r = await sincronizarOnus(pool, onus);
 
+  // Fase 1a: historial de potencias. Si falla, se registra el error pero NO tumba la sincronización:
+  // el mapa y los puertos importan más que el historial
+  let potencias: { contratos: number; guardadas: number } | { error: string };
+  try {
+    potencias = await registrarPotencias(pool, onus);
+  } catch (err) {
+    logger.error({ err }, 'No se pudo guardar el historial de potencias');
+    potencias = { error: err instanceof Error ? err.message : String(err) };
+  }
+
   // Fase 0: cuánto cupo de SmartOLT gastó esta sincronización y cuánto queda en la hora
   const consumo = smartolt.consumo();
   if (cupoBajo(consumo)) {
     logger.warn({ consumo }, '⚠️ Queda poco cupo de la API de SmartOLT en esta hora');
   }
 
+  // UN solo return, al final, cuando ya existen todas las variables
   return {
     cajas: { recibidas: cajas.recibidas, cambios: cajas.cambios, fusibleSeguro: cajas.fusible.seguro },
     onus: { recibidas: r.recibidas, eliminadas: r.eliminadas, fusibleSeguro: r.fusible.seguro },
+    potencias,
     smartolt: consumo,
   };
 }

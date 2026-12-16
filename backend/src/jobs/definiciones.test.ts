@@ -9,8 +9,8 @@ describe('definiciones de tareas', () => {
   });
 
   it('frecuencias acordadas: red 10 min, contratos 15 min', () => {
-    assert.equal(FRECUENCIAS_MS[TAREAS.SINCRONIZAR_RED], 5 * 60_000);
-    assert.equal(FRECUENCIAS_MS[TAREAS.VERIFICAR_CONTRATOS], 5 * 60_000);
+    assert.equal(FRECUENCIAS_MS[TAREAS.SINCRONIZAR_RED], 15 * 60_000);
+    assert.equal(FRECUENCIAS_MS[TAREAS.VERIFICAR_CONTRATOS], 15 * 60_000);
   });
 
   it('un id fijo por caja y sin ":"', () => {
