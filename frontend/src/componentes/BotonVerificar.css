@@ -1,0 +1,53 @@
+/* archivo: frontend/src/componentes/BotonVerificar.css */
+.verificar__boton {
+  flex-basis: 100%; /* siempre en su propia fila: su texto cambia de largo sin mover a los demás */
+  height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radio-control);
+  background: var(--color-primario);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.verificar__boton:hover:not(:disabled) {
+  background: var(--color-primario-hover);
+}
+
+.verificar__boton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* El mensaje ocupa toda una línea (flex-basis 100%) y va DESPUÉS de todos los botones (order 1) */
+.verificar__mensaje {
+  flex-basis: 100%;
+  order: 1;
+  margin: 0;
+  font-size: 12px;
+}
+
+.verificar__mensaje--exito {
+  color: var(--puerto-libre-texto);
+}
+
+.verificar__mensaje--info {
+  color: var(--color-suave);
+}
+
+.verificar__mensaje--error {
+  color: var(--color-error-texto);
+}
+
+/* Celular: el botón principal ocupa su fila completa, grande para el dedo */
+@media (max-width: 480px) {
+  .verificar__boton {
+    flex-basis: 100%;
+    height: 48px;
+  }
+}
+.ficha__acciones .ficha__boton {
+  flex: 1;
+  justify-content: center;
+}

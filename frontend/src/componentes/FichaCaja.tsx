@@ -11,6 +11,7 @@ import {
 } from '../dominio/puertos'
 import { haceCuanto } from '../utils/formato'
 import './FichaCaja.css'
+import { BotonVerificar } from './BotonVerificar'
 
 export function FichaCaja({ idCaja }: { idCaja: number }) {
   const { data, isPending, isError, error, refetch, isFetching } = usePuertosCaja(idCaja)
@@ -109,8 +110,14 @@ export function FichaCaja({ idCaja }: { idCaja: number }) {
       </p>
 
       <div className="ficha__acciones">
+        <BotonVerificar idCaja={caja.id} />
         {caja.lat !== null && caja.lon !== null && (
-          <a className="ficha__boton" href={urlComoLlegar(caja.lat, caja.lon)} target="_blank" rel="noopener noreferrer">
+          <a
+            className="ficha__boton ficha__boton--secundario"
+            href={urlComoLlegar(caja.lat, caja.lon)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             Cómo llegar
           </a>
         )}

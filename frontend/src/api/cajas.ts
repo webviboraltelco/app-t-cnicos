@@ -47,3 +47,12 @@ export function obtenerPuertosCaja(id: number): Promise<DetalleCaja> {
   // id ya viene validado como número entero (leerId), no puede inyectar nada en la URL
   return pedirApi<DetalleCaja>(`/interna/cajas/${id}/puertos`)
 }
+
+/** Respuesta de POST /api/interna/cajas/{id}/verificar (los errores llegan como ErrorApi) */
+export type ResultadoVerificacion =
+  | { estado: 'COMPLETADA'; resumen: { cajaId: number; total: number; completos: number; conError: number } }
+  | { estado: 'EN_PROCESO'; mensaje: string }
+
+export function verificarCaja(id: number): Promise<ResultadoVerificacion> {
+  return pedirApi<ResultadoVerificacion>(`/interna/cajas/${id}/verificar`, { method: 'POST' })
+}

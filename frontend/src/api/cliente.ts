@@ -3,11 +3,14 @@
 /** Error con el código HTTP, para que cada pantalla decida qué mostrar. */
 export class ErrorApi extends Error {
   readonly estado: number
+  /** Segundos que pide esperar el servidor (encabezado Retry-After, en los 429). null si no lo mandó. */
+  readonly reintentarEnSegundos: number | null
 
-  constructor(estado: number, mensaje: string) {
+  constructor(estado: number, mensaje: string, reintentarEnSegundos: number | null = null) {
     super(mensaje)
     this.name = 'ErrorApi'
     this.estado = estado
+    this.reintentarEnSegundos = reintentarEnSegundos
   }
 }
 
@@ -26,6 +29,14 @@ function extraerMensaje(cuerpo: unknown, estado: number): string {
     if (typeof error === 'string' && error.length > 0) return error
   }
   return mensajeGenerico(estado)
+}
+
+/** Retry-After en segundos ("40"). Si viene en otro formato o no viene, null. */
+function leerReintento(respuesta: Response): number | null {
+  const valor = respuesta.headers.get('Retry-After')
+  if (valor === null) return null
+  const segundos = Number(valor)
+  return Number.isFinite(segundos) && segundos >= 0 ? Math.ceil(segundos) : null
 }
 
 /**
@@ -52,7 +63,9 @@ export async function pedirApi<T>(ruta: string, opciones: RequestInit = {}): Pro
 
   const cuerpo: unknown = await respuesta.json().catch(() => null)
 
-  if (!respuesta.ok) throw new ErrorApi(respuesta.status, extraerMensaje(cuerpo, respuesta.status))
+  if (!respuesta.ok) {
+    throw new ErrorApi(respuesta.status, extraerMensaje(cuerpo, respuesta.status), leerReintento(respuesta))
+  }
 
   return cuerpo as T
 }
