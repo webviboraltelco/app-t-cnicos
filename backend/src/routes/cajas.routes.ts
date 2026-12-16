@@ -1,6 +1,7 @@
 // archivo: backend/src/routes/cajas.routes.ts
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
+import { requierePermiso } from '../middlewares/permisos.js';
 import {
   listarCajasController,
   puertosDeCajaController,
@@ -21,6 +22,6 @@ const limiteVerificaciones = rateLimit({
   message: { error: 'Demasiadas verificaciones seguidas. Espera un minuto e intenta de nuevo.' },
 });
 
-cajasRouter.get('/', listarCajasController);
-cajasRouter.get('/:id/puertos', puertosDeCajaController);
-cajasRouter.post('/:id/verificar', limiteVerificaciones, verificarCajaController);
+cajasRouter.get('/', requierePermiso('VER_MAPA'), listarCajasController);
+cajasRouter.get('/:id/puertos', requierePermiso('VER_MAPA'), puertosDeCajaController);
+cajasRouter.post('/:id/verificar', requierePermiso('VERIFICAR_CAJA'), limiteVerificaciones, verificarCajaController);

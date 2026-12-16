@@ -1,11 +1,12 @@
 // archivo: backend/src/middlewares/autenticacion.ts
 // ¿Quién hace la petición? Un SISTEMA (token fijo) o una PERSONA (cookie de sesión). Si ninguno → 401.
+// Qué puede hacer cada uno lo decide requierePermiso (middlewares/permisos.ts).
 import { createHash, timingSafeEqual } from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
 import { env } from '../config/env.js';
 import { NOMBRE_COOKIE, leerTokenSesion } from '../auth/sesion.js';
 import { obtenerPool } from '../db/pool.js';
-import { buscarPorId, type Rol } from '../db/usuarios.repository.js';
+import { buscarPorId } from '../db/usuarios.repository.js';
 import type { UsuarioPublico } from '../services/auth.service.js';
 import { HttpError } from '../utils/httpError.js';
 
@@ -50,15 +51,4 @@ export async function requiereAutenticacion(req: Request, _res: Response, next: 
 
   req.autenticado = { tipo: 'usuario', usuario: { id: usuario.id, usuario: usuario.usuario, nombre: usuario.nombre, rol: usuario.rol } };
   next();
-}
-
-/** Para rutas que solo puede usar cierto rol (ej: crear usuarios → ADMIN). Va DESPUÉS de requiereAutenticacion. */
-export function requiereRol(...roles: Rol[]) {
-  return (req: Request, _res: Response, next: NextFunction) => {
-    const a = req.autenticado;
-    if (a?.tipo !== 'usuario' || !roles.includes(a.usuario.rol)) {
-      throw new HttpError(403, 'No tienes permiso para esta acción');
-    }
-    next();
-  };
 }
