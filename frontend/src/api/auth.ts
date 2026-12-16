@@ -4,6 +4,12 @@ import { pedirApi } from './cliente'
 export const ROLES = ['TECNICO', 'ADMIN'] as const
 export type Rol = (typeof ROLES)[number]
 
+/**
+ * Nombres de los permisos. QUIÉN tiene cada uno lo decide SOLO el backend (auth/permisos.ts):
+ * el frontend nunca calcula permisos, solo usa la lista que le devuelve /api/auth/yo.
+ */
+export type Permiso = 'VER_MAPA' | 'VERIFICAR_CAJA' | 'VER_ESTUDIO'
+
 /** Lo que el backend devuelve del usuario (sin contraseña ni hash, nunca). */
 export type Usuario = {
   id: number
@@ -12,19 +18,20 @@ export type Usuario = {
   rol: Rol
 }
 
-type RespuestaUsuario = { usuario: Usuario }
-
-export async function obtenerUsuarioActual(): Promise<Usuario> {
-  const { usuario } = await pedirApi<RespuestaUsuario>('/auth/yo')
-  return usuario
+export type Sesion = {
+  usuario: Usuario
+  permisos: Permiso[]
 }
 
-export async function iniciarSesion(usuario: string, contrasena: string): Promise<Usuario> {
-  const respuesta = await pedirApi<RespuestaUsuario>('/auth/login', {
+export function obtenerSesionActual(): Promise<Sesion> {
+  return pedirApi<Sesion>('/auth/yo')
+}
+
+export function iniciarSesion(usuario: string, contrasena: string): Promise<Sesion> {
+  return pedirApi<Sesion>('/auth/login', {
     method: 'POST',
     body: JSON.stringify({ usuario, contrasena }),
   })
-  return respuesta.usuario
 }
 
 export async function cerrarSesion(): Promise<void> {

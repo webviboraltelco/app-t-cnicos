@@ -1,11 +1,11 @@
 // archivo: frontend/src/sesion/contexto.ts
 import { createContext } from 'react'
-import type { Usuario } from '../api/auth'
+import type { Permiso, Usuario } from '../api/auth'
 
 export type EstadoSesion =
   | { estado: 'cargando' }
   | { estado: 'anonimo' }
-  | { estado: 'autenticado'; usuario: Usuario }
+  | { estado: 'autenticado'; usuario: Usuario; permisos: Permiso[] }
 
 export type ValorSesion = {
   sesion: EstadoSesion

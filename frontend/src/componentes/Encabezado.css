@@ -64,3 +64,34 @@
     display: none;
   }
 }
+
+.encabezado__izquierda {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+}
+
+.encabezado__menu {
+  display: flex;
+  gap: 4px;
+}
+
+.encabezado__enlace {
+  padding: 6px 12px;
+  border-radius: var(--radio-control);
+  color: var(--color-tinta);
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.encabezado__enlace:hover {
+  background: var(--color-fondo);
+  color: var(--color-tinta);
+}
+
+.encabezado__enlace--activo {
+  background: #e6f1fb;
+  color: var(--color-primario);
+  font-weight: 600;
+}

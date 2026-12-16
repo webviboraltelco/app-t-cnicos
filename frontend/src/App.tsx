@@ -5,6 +5,8 @@ import { PaginaMapa } from './paginas/PaginaMapa'
 import { PaginaNoEncontrada } from './paginas/PaginaNoEncontrada'
 import { Plantilla } from './paginas/Plantilla'
 import { useSesion } from './sesion/useSesion'
+import { RequierePermiso } from './componentes/RequierePermiso'
+import { PaginaEstudio } from './paginas/PaginaEstudio'
 
 export default function App() {
   const { sesion } = useSesion()
@@ -24,6 +26,14 @@ export default function App() {
   return (
     <Routes>
       <Route element={<Plantilla usuario={sesion.usuario} />}>
+              <Route
+          path="estudio"
+          element={
+            <RequierePermiso permiso="VER_ESTUDIO">
+              <PaginaEstudio />
+            </RequierePermiso>
+          }
+        />
         <Route index element={<PaginaMapa />} />
         <Route path="cajas/:id" element={<PaginaMapa />} />
         <Route path="*" element={<PaginaNoEncontrada />} />

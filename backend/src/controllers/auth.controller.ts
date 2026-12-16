@@ -1,6 +1,7 @@
 // archivo: backend/src/controllers/auth.controller.ts
 import type { Request, Response } from 'express';
 import { z } from 'zod';
+import { permisosDe } from '../auth/permisos.js';
 import { NOMBRE_COOKIE, crearTokenSesion, opcionesCookie } from '../auth/sesion.js';
 import { obtenerPool } from '../db/pool.js';
 import { iniciarSesion } from '../services/auth.service.js';
@@ -20,7 +21,8 @@ export async function loginController(req: Request, res: Response) {
   if (!usuario) throw new HttpError(401, 'Usuario o contraseña incorrectos');
 
   res.cookie(NOMBRE_COOKIE, await crearTokenSesion(usuario), opcionesCookie);
-  res.json({ usuario });
+  // Los permisos se calculan en cada respuesta desde la tabla: si la tabla cambia, aplica de inmediato
+  res.json({ usuario, permisos: permisosDe(usuario.rol) });
 }
 
 export function logoutController(_req: Request, res: Response) {
@@ -31,5 +33,6 @@ export function logoutController(_req: Request, res: Response) {
 
 export function yoController(req: Request, res: Response) {
   if (req.autenticado?.tipo !== 'usuario') throw new HttpError(400, 'Esta ruta es solo para personas con sesión');
-  res.json({ usuario: req.autenticado.usuario });
+  const { usuario } = req.autenticado;
+  res.json({ usuario, permisos: permisosDe(usuario.rol) });
 }
