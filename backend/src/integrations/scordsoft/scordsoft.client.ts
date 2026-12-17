@@ -26,6 +26,20 @@ export class ScordsoftError extends Error {
 /** Todo esquema de respuesta de Scordsoft trae este sobre. */
 type SobreScordsoft = { codigo: string; mensaje?: string | null };
 
+/** Decide si una respuesta (que no es "200") significa "no hay datos" en vez de un error. */
+type EsSinDatos = (sobre: SobreScordsoft) => boolean;
+
+/** Servicios: "400" = el contrato no tiene servicios. */
+const serviciosSinDatos: EsSinDatos = (s) => s.codigo === '400';
+
+/**
+ * Atenciones: Scordsoft responde codigo "401" + "No se encontraron atenciones para el cliente" (visto en Swagger
+ * con 0100009999). Se exige TAMBIÉN el mensaje: "401" suele significar token inválido, y confundirlo con
+ * "0 atenciones" marcaría a todos los clientes como "nunca piden revisión" sin que nadie se entere.
+ */
+const atencionesSinDatos: EsSinDatos = (s) =>
+  s.codigo === '400' || (s.codigo === '401' && /no se encontraron atenciones/i.test(s.mensaje ?? ''));
+
 const esperar = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const conJitter = (ms: number) => ms + Math.floor(Math.random() * 500);
 
@@ -41,22 +55,27 @@ export class ScordsoftClient {
   }
 
   async serviciosDeContrato(contrato: string): Promise<ScordsoftServicio[]> {
-    const datos = await this.pedir(`/cliente/${codigoDe(contrato)}/servicios`, serviciosResponseSchema);
-    return datos?.servicios ?? []; // null = Scordsoft dijo "400": el contrato no tiene servicios
+    const datos = await this.pedir(`/cliente/${codigoDe(contrato)}/servicios`, serviciosResponseSchema, serviciosSinDatos);
+    return datos?.servicios ?? []; // null = el contrato no tiene servicios
   }
 
   /** Las 10 atenciones más nuevas del contrato (límite de la API). La observación viene completa: no loguearla. */
   async atencionesDeContrato(contrato: string): Promise<ScordsoftAtencion[]> {
-    const datos = await this.pedir(`/cliente/${codigoDe(contrato)}/atenciones`, atencionesResponseSchema);
-    return datos?.atenciones ?? [];
+    const datos = await this.pedir(`/cliente/${codigoDe(contrato)}/atenciones`, atencionesResponseSchema, atencionesSinDatos);
+    return datos?.atenciones ?? []; // null = "no se encontraron atenciones": son 0, no un error
   }
 
   /**
    * GET a Scordsoft con timeout, reintentos y validación zod.
-   * Devuelve los datos si el codigo es "200", null si es "400" (no hay datos) y lanza error en lo demás.
+   * Devuelve los datos si el codigo es "200", null si `esSinDatos` lo dice, y lanza error en lo demás.
+   * Cada endpoint decide qué es "no hay datos": no todos responden igual.
    * SOLO GET: la plataforma nunca escribe en Scordsoft.
    */
-  private async pedir<S extends z.ZodType<SobreScordsoft>>(ruta: string, esquema: S): Promise<z.output<S> | null> {
+  private async pedir<S extends z.ZodType<SobreScordsoft>>(
+    ruta: string,
+    esquema: S,
+    esSinDatos: EsSinDatos,
+  ): Promise<z.output<S> | null> {
     for (let intento = 1; intento <= MAX_INTENTOS; intento++) {
       let respuesta: Response;
       try {
@@ -90,7 +109,7 @@ export class ScordsoftClient {
       }
 
       if (datos.data.codigo === '200') return datos.data;
-      if (datos.data.codigo === '400') return null;
+      if (esSinDatos(datos.data)) return null;
       throw new ScordsoftError(datos.data.mensaje ?? `Scordsoft respondió codigo ${datos.data.codigo}`, datos.data.codigo);
     }
     throw new ScordsoftError(`No se pudo completar la petición a ${ruta}`);
