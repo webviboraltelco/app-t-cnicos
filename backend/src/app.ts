@@ -11,6 +11,7 @@ import { cajasRouter } from './routes/cajas.routes.js';
 import { docsRouter } from './routes/docs.routes.js';
 import { healthRouter } from './routes/health.routes.js';
 import { sinCache } from './middlewares/sinCache.js';
+import { estudioRouter } from './routes/estudio.routes.js';
 
 export function createApp() {
   const app = express();
@@ -27,6 +28,7 @@ export function createApp() {
   // API interna: sistemas (token fijo) o personas (sesión)
   app.use('/api/interna', requiereAutenticacion);
   app.use('/api/interna/cajas', cajasRouter);
+    app.use('/api/interna/estudio', estudioRouter);
 
   // La documentación interna solo existe en desarrollo
   if (!isProduction) app.use('/docs', docsRouter);
