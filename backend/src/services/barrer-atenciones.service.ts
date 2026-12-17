@@ -1,7 +1,12 @@
 // archivo: backend/src/services/barrer-atenciones.service.ts
 // Trae las atenciones de Scordsoft de los contratos de SmartOLT, uno por uno y con pausa, y las guarda.
 import type pg from 'pg';
-import { contratosParaBarrido, guardarAtenciones, type FilaAtencion } from '../db/atenciones.repository.js';
+import {
+  contratosParaBarrido,
+  guardarAtenciones,
+  registrarConsulta,
+  type FilaAtencion,
+} from '../db/atenciones.repository.js';
 import { esEstadoDesconocido, esRevision, inicioVentana } from '../domain/atenciones.js';
 import { fechaColombia } from '../domain/potencia.js';
 import type { ScordsoftAtencion } from '../integrations/scordsoft/scordsoft.schemas.js';
@@ -56,6 +61,8 @@ export async function barrerAtenciones(pool: pg.Pool, opciones: OpcionesBarrido)
     try {
       const lista = await opciones.consultar(contrato);
       atenciones += await guardarAtenciones(pool, contrato, lista.map(aFila));
+      // DESPUÉS de guardar: nunca queda marcado como consultado un contrato cuyas atenciones no se guardaron
+      await registrarConsulta(pool, contrato, lista.length);
       for (const a of lista) if (esEstadoDesconocido(a.EstadoAtencion)) estadosDesconocidos.add(a.EstadoAtencion);
       ok++;
     } catch (err) {

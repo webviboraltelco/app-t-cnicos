@@ -71,3 +71,17 @@ export async function contratosParaBarrido(
   );
   return resultado.rows.map((fila) => fila.contrato);
 }
+export async function registrarConsulta(
+  db: pg.Pool | pg.ClientBase,
+  contrato: string,
+  atencionesRecibidas: number,
+): Promise<void> {
+  await db.query(
+    `INSERT INTO atenciones_consultas (contrato, consultado_en, atenciones_recibidas)
+     VALUES ($1, now(), $2)
+     ON CONFLICT (contrato) DO UPDATE SET
+       consultado_en        = now(),
+       atenciones_recibidas = EXCLUDED.atenciones_recibidas`,
+    [contrato, atencionesRecibidas],
+  );
+}
