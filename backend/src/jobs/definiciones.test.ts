@@ -1,7 +1,7 @@
 // archivo: backend/src/jobs/definiciones.test.ts
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { FRECUENCIAS_MS, TAREAS, datosVerificarCajaSchema, idTareaVerificarCaja } from './definiciones.js';
+import { FRECUENCIAS_MS, TAREAS, HORARIO_BARRIDO_ATENCIONES, datosVerificarCajaSchema, idTareaVerificarCaja } from './definiciones.js';
 
 describe('definiciones de tareas', () => {
   it('verificar-caja NO tiene reloj: solo corre a pedido', () => {
@@ -9,7 +9,7 @@ describe('definiciones de tareas', () => {
   });
 
   it('frecuencias acordadas: red 10 min, contratos 15 min', () => {
-    assert.equal(FRECUENCIAS_MS[TAREAS.SINCRONIZAR_RED], 15 * 60_000);
+    assert.equal(FRECUENCIAS_MS[TAREAS.SINCRONIZAR_RED], 10 * 60_000);
     assert.equal(FRECUENCIAS_MS[TAREAS.VERIFICAR_CONTRATOS], 15 * 60_000);
   });
 
@@ -27,5 +27,10 @@ describe('definiciones de tareas', () => {
     for (const datos of invalidos) {
       assert.equal(datosVerificarCajaSchema.safeParse(datos).success, false, JSON.stringify(datos));
     }
+  });
+
+   it('barrido de atenciones: todos los días a las 8 p. m. HORA COLOMBIA (no UTC)', () => {
+    assert.equal(HORARIO_BARRIDO_ATENCIONES.pattern, '0 20 * * *');
+    assert.equal(HORARIO_BARRIDO_ATENCIONES.tz, 'America/Bogota');
   });
 });

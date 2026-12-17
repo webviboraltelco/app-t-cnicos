@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   contarRevisiones,
+  cuentaComoRevision,
   enmascararObservacion,
+  esEstadoDesconocido,
   esRevision,
   inicioVentana,
   normalizarTipo,
@@ -21,6 +23,24 @@ describe('normalizarTipo y esRevision', () => {
   });
   it('un traslado NO cuenta', () => {
     assert.equal(esRevision('N° 777 - TRASLADO'), false);
+  });
+});
+
+describe('estados de la atención (lista blanca)', () => {
+  const tipo = 'N° 1 - REVISION TV DIGITAL';
+  it('REGISTRADA, ASIGNADA, EJECUTADA y DESCARGADA cuentan (sin importar mayúsculas)', () => {
+    assert.equal(cuentaComoRevision({ tipo, estado: 'REGISTRADA' }), true);
+    assert.equal(cuentaComoRevision({ tipo, estado: 'asignada' }), true);
+    assert.equal(cuentaComoRevision({ tipo, estado: 'EJECUTADA' }), true);
+    assert.equal(cuentaComoRevision({ tipo, estado: 'DESCARGADA' }), true);
+  });
+  it('ANULADA NO cuenta y es un estado conocido', () => {
+    assert.equal(cuentaComoRevision({ tipo, estado: 'ANULADA' }), false);
+    assert.equal(esEstadoDesconocido('ANULADA'), false);
+  });
+  it('un estado nuevo NO cuenta y se marca como desconocido', () => {
+    assert.equal(cuentaComoRevision({ tipo, estado: 'CANCELADA' }), false);
+    assert.equal(esEstadoDesconocido('CANCELADA'), true);
   });
 });
 
@@ -49,19 +69,25 @@ describe('enmascararObservacion (para lo que sale del sistema)', () => {
 
 describe('contarRevisiones (ventana de 30 días)', () => {
   const HOY = '2026-12-17';
-  const revision = (fecha: string) => ({ tipo: 'N° 1 - REVISION TV DIGITAL', fecha });
-  const traslado = (fecha: string) => ({ tipo: 'N° 2 - TRASLADO', fecha });
+  const revision = (fecha: string, estado = 'REGISTRADA') => ({ tipo: 'N° 1 - REVISION TV DIGITAL', estado, fecha });
+  const traslado = (fecha: string) => ({ tipo: 'N° 2 - TRASLADO', estado: 'EJECUTADA', fecha });
 
   it('la ventana arranca 29 días antes de hoy (hoy es el día 1)', () => {
     assert.equal(inicioVentana(HOY, 30), '2026-11-18');
   });
 
-  it('cuenta solo revisiones dentro de la ventana', () => {
+  it('cuenta solo revisiones válidas dentro de la ventana', () => {
     const r = contarRevisiones(
-      [revision('2026-12-17'), revision('2026-11-18'), revision('2026-11-17'), traslado('2026-12-10')],
+      [
+        revision('2026-12-17'),
+        revision('2026-11-18', 'EJECUTADA'),
+        revision('2026-11-17'), // fuera de la ventana
+        revision('2026-12-05', 'ANULADA'), // anulada
+        traslado('2026-12-10'), // no es revisión
+      ],
       HOY,
     );
-    assert.equal(r.cantidad, 2); // la del 17-nov queda por fuera y el traslado no cuenta
+    assert.equal(r.cantidad, 2);
     assert.equal(r.puedeHaberMas, false);
   });
 

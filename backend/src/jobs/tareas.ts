@@ -18,6 +18,8 @@ import {
 import { logger } from '../utils/logger.js';
 import type { DatosVerificarCaja } from './definiciones.js';
 import { registrarPotencias } from '../services/registrar-potencias.service.js';
+import { barrerAtenciones } from '../services/barrer-atenciones.service.js';
+import { PAUSA_BARRIDO_ATENCIONES_MS } from './definiciones.js';
 
 
 export async function tareaSincronizarRed() {
@@ -82,4 +84,19 @@ export async function tareaVerificarContratos() {
 export async function tareaVerificarCaja({ cajaId }: DatosVerificarCaja) {
   const r = await verificarContratos(obtenerPool(), crearConsultores(), { cajaId });
   return { cajaId, ...resumir(r) };
+}
+
+export async function tareaBarrerAtenciones() {
+  const scordsoft = ScordsoftClient.desdeEnv();
+  const resultado = await barrerAtenciones(obtenerPool(), {
+    limite: null,
+    pausaMs: PAUSA_BARRIDO_ATENCIONES_MS,
+    consultar: (contrato) => scordsoft.atencionesDeContrato(contrato),
+  });
+
+  if (resultado.detenidoPor) {
+    logger.error({ resultado }, 'El barrido de atenciones se detuvo antes de terminar');
+    throw new Error(`Barrido detenido: ${resultado.detenidoPor}`);
+  }
+  return resultado;
 }
