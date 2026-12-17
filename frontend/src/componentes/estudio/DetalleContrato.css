@@ -1,0 +1,83 @@
+/* archivo: frontend/src/componentes/estudio/DetalleContrato.css */
+.detalle-contrato {
+  background: #fff;
+  border: 1px solid var(--color-borde, #e5e7eb);
+  border-radius: 12px;
+  padding: 16px;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.detalle-contrato__cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.detalle-contrato__nombre {
+  margin: 0;
+  font-size: 18px;
+}
+.detalle-contrato__cerrar {
+  font: inherit;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--color-borde, #e5e7eb);
+  background: #fff;
+  cursor: pointer;
+}
+.detalle-contrato__resumen,
+.detalle-contrato__estado {
+  margin: 0;
+  color: var(--color-suave, #6b7280);
+  font-size: 14px;
+}
+.detalle-contrato__estado--error {
+  color: #9b1c1c;
+}
+.detalle-contrato__titulo {
+  margin: 8px 0 0;
+  font-size: 15px;
+}
+.atenciones {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  max-height: 420px;
+  overflow-y: auto;
+}
+.atencion {
+  border: 1px solid var(--color-borde, #e5e7eb);
+  border-left: 4px solid #d1d5db;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+.atencion--cuenta {
+  border-left-color: #1d4ed8;
+}
+.atencion__cabecera {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.atencion__fecha {
+  font-weight: 600;
+}
+.atencion__estado {
+  font-size: 11px;
+  color: var(--color-suave, #6b7280);
+}
+.atencion__tipo {
+  margin-top: 2px;
+}
+.atencion__motivo {
+  font-weight: 600;
+  color: #7a4f01;
+}
+.atencion__observacion {
+  margin: 4px 0 0;
+  color: #374151;
+  white-space: pre-wrap;
+}

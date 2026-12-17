@@ -1,0 +1,60 @@
+/* archivo: frontend/src/componentes/estudio/GraficaPotencia.css */
+.grafica {
+  margin: 0;
+}
+.grafica__svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.grafica__banda--buena { fill: #e8f5e9; }
+.grafica__banda--regular { fill: #fff6e0; }
+.grafica__banda--mala { fill: #fde8e8; }
+.grafica__guia {
+  stroke: rgb(0 0 0 / 0.06);
+}
+.grafica__eje {
+  font-size: 10px;
+  fill: var(--color-suave, #6b7280);
+}
+.grafica__revision {
+  stroke: #1d4ed8;
+  stroke-dasharray: 3 3;
+}
+.grafica__etiqueta-revision {
+  font-size: 10px;
+  font-weight: 700;
+  fill: #1d4ed8;
+}
+.grafica__rango {
+  stroke: rgb(0 0 0 / 0.35);
+  stroke-width: 2;
+}
+.grafica__punto {
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+.grafica__punto--buena { fill: #2e7d32; }
+.grafica__punto--regular { fill: #b7791f; }
+.grafica__punto--mala { fill: #c62828; }
+.grafica__caida { fill: #c62828; }
+.grafica__leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 12px;
+  color: var(--color-suave, #6b7280);
+  margin-top: 6px;
+}
+.grafica__clave::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 4px;
+  vertical-align: -1px;
+}
+.grafica__clave--buena::before { background: #e8f5e9; border: 1px solid #2e7d32; }
+.grafica__clave--regular::before { background: #fff6e0; border: 1px solid #b7791f; }
+.grafica__clave--mala::before { background: #fde8e8; border: 1px solid #c62828; }

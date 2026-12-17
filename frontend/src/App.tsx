@@ -24,9 +24,11 @@ export default function App() {
   if (sesion.estado === 'anonimo') return <Login />
 
   return (
-    <Routes>
+        <Routes>
       <Route element={<Plantilla usuario={sesion.usuario} />}>
-              <Route
+        <Route index element={<PaginaMapa />} />
+        <Route path="cajas/:id" element={<PaginaMapa />} />
+        <Route
           path="estudio"
           element={
             <RequierePermiso permiso="VER_ESTUDIO">
@@ -34,8 +36,14 @@ export default function App() {
             </RequierePermiso>
           }
         />
-        <Route index element={<PaginaMapa />} />
-        <Route path="cajas/:id" element={<PaginaMapa />} />
+        <Route
+          path="estudio/:contrato"
+          element={
+            <RequierePermiso permiso="VER_ESTUDIO">
+              <PaginaEstudio />
+            </RequierePermiso>
+          }
+        />
         <Route path="*" element={<PaginaNoEncontrada />} />
       </Route>
     </Routes>

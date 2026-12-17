@@ -62,14 +62,17 @@ export interface CoberturaEstudio {
   contratosConsultados: number;
   contratosEnSmartOlt: number;
   ultimaConsulta: Date | null;
+  /** Primer día con historial de potencia: antes de esa fecha la gráfica no tiene datos */
+  potenciaDesde: string | null;
 }
 
-/** Cuánto del estudio está completo: "50 de 1.435 consultados". */
+/** Cuánto del estudio está completo: "1.431 de 1.435 consultados" y desde cuándo hay potencia. */
 export async function coberturaEstudio(db: Db, desde: string): Promise<CoberturaEstudio> {
   const resultado = await db.query<CoberturaEstudio>(
     `SELECT (SELECT count(*) FROM atenciones_consultas)::int                                   AS "contratosConsultados",
             (SELECT count(DISTINCT contrato) FROM potencias_diarias WHERE fecha >= $1::date)::int AS "contratosEnSmartOlt",
-            (SELECT max(consultado_en) FROM atenciones_consultas)                              AS "ultimaConsulta"`,
+            (SELECT max(consultado_en) FROM atenciones_consultas)                              AS "ultimaConsulta",
+            (SELECT min(fecha) FROM potencias_diarias)::text                                   AS "potenciaDesde"`,
     [desde],
   );
   const fila = resultado.rows[0];

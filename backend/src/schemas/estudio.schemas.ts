@@ -36,6 +36,10 @@ const ventanaSchema = z.object({
   hasta: z.string().openapi({ example: '2026-12-17' }),
   dias: z.number().int().openapi({ example: 30 }),
 });
+const umbralesSchema = z.object({
+  buenaDbm: z.number().openapi({ description: 'Mejor que esto = buena', example: -24 }),
+  malaDbm: z.number().openapi({ description: 'Esto o peor = mala', example: -28 }),
+});
 
 const contratoEstudioSchema = registro.register(
   'ContratoEstudio',
@@ -63,6 +67,7 @@ export const estudioSchema = registro.register(
       contratosConsultados: z.number().int().openapi({ example: 50 }),
       contratosEnSmartOlt: z.number().int().openapi({ example: 1435 }),
       ultimaConsulta: z.string().nullable().openapi({ description: 'Fecha ISO (UTC)' }),
+      potenciaDesde: z.string().nullable().openapi({ description: 'Primer día con historial de potencia', example: '2026-12-16' }),
     }),
     pidenMucho: z.array(contratoEstudioSchema),
     preventivo: z.array(contratoEstudioSchema),

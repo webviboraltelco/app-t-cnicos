@@ -9,7 +9,10 @@ import {
 } from '../db/estudio.repository.js';
 import { ESTADOS_QUE_CUENTAN, cuentaComoRevision, inicioVentana } from '../domain/atenciones.js';
 import { armarEstudio } from '../domain/estudio.js';
-import { fechaColombia } from '../domain/potencia.js';
+import { UMBRAL_BUENA_DBM, UMBRAL_MALA_DBM, fechaColombia } from '../domain/potencia.js';
+
+/** Se envían al frontend para que colores y bandas usen EXACTAMENTE los mismos umbrales. */
+const UMBRALES = { buenaDbm: UMBRAL_BUENA_DBM, malaDbm: UMBRAL_MALA_DBM };
 
 export interface OpcionesEstudio {
   dias: number;
@@ -31,6 +34,7 @@ export async function obtenerEstudio(pool: pg.Pool, opciones: OpcionesEstudio) {
   return {
     ventana: v,
     minimoRevisiones: opciones.minimoRevisiones,
+    umbrales: UMBRALES,
     cobertura,
     ...armarEstudio(filas, { desde: v.desde, minimoRevisiones: opciones.minimoRevisiones }),
   };
@@ -45,6 +49,7 @@ export async function obtenerDetalleContrato(pool: pg.Pool, contrato: string, di
   return {
     contrato,
     ventana: v,
+    umbrales: UMBRALES,
     potenciaDiaria,
     // "cuenta" = es revisión Y su estado está en la lista blanca: así la pantalla marca R1, R2, R3…
     atenciones: atenciones.map((a) => ({ ...a, cuenta: cuentaComoRevision(a) })),

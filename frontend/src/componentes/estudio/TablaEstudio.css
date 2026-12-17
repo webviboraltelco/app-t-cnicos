@@ -1,0 +1,58 @@
+/* archivo: frontend/src/componentes/estudio/TablaEstudio.css */
+.tabla-estudio {
+  overflow-x: auto;
+  background: #fff;
+  border: 1px solid var(--color-borde, #e5e7eb);
+  border-radius: 12px;
+}
+.tabla-estudio table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.tabla-estudio th,
+.tabla-estudio td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--color-borde, #e5e7eb);
+  white-space: nowrap;
+}
+.tabla-estudio th {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-suave, #6b7280);
+}
+.tabla-estudio__num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}
+.tabla-estudio__fila--activa {
+  background: #eef4ff;
+}
+.tabla-estudio__contrato {
+  font: inherit;
+  font-weight: 600;
+  color: #0b4a8b;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.tabla-estudio__vacia {
+  margin: 0;
+  padding: 24px;
+  background: #fff;
+  border: 1px dashed var(--color-borde, #e5e7eb);
+  border-radius: 12px;
+  color: var(--color-suave, #6b7280);
+}
+.calidad {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+.calidad--buena { background: #e8f5e9; color: #1b5e20; }
+.calidad--regular { background: #fff6e0; color: #7a4f01; }
+.calidad--mala { background: #fde8e8; color: #9b1c1c; }
+.calidad--sin-dato { color: var(--color-suave, #6b7280); }
