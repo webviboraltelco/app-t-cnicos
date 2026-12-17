@@ -3,7 +3,12 @@ import { z } from 'zod';
 import { env } from '../../config/env.js';
 import { aCodigoScordsoft } from '../../domain/contrato.js';
 import { logger } from '../../utils/logger.js';
-import { serviciosResponseSchema, type ScordsoftServicio } from './scordsoft.schemas.js';
+import {
+  atencionesResponseSchema,
+  serviciosResponseSchema,
+  type ScordsoftAtencion,
+  type ScordsoftServicio,
+} from './scordsoft.schemas.js';
 
 const TIMEOUT_MS = 20_000;
 const MAX_INTENTOS = 3;
@@ -17,6 +22,9 @@ export class ScordsoftError extends Error {
     this.name = 'ScordsoftError';
   }
 }
+
+/** Todo esquema de respuesta de Scordsoft trae este sobre. */
+type SobreScordsoft = { codigo: string; mensaje?: string | null };
 
 const esperar = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const conJitter = (ms: number) => ms + Math.floor(Math.random() * 500);
@@ -32,10 +40,23 @@ export class ScordsoftClient {
     return new ScordsoftClient(env.SCORD_BASE_URL.replace(/\/+$/, ''), env.SCORD_API_TOKEN);
   }
 
-    async serviciosDeContrato(contrato: string): Promise<ScordsoftServicio[]> {
-    if (!/^\d{1,8}$/.test(contrato)) throw new ScordsoftError(`Contrato inválido: ${contrato}`);
-    const ruta = `/cliente/${aCodigoScordsoft(contrato)}/servicios`;
+  async serviciosDeContrato(contrato: string): Promise<ScordsoftServicio[]> {
+    const datos = await this.pedir(`/cliente/${codigoDe(contrato)}/servicios`, serviciosResponseSchema);
+    return datos?.servicios ?? []; // null = Scordsoft dijo "400": el contrato no tiene servicios
+  }
 
+  /** Las 10 atenciones más nuevas del contrato (límite de la API). La observación viene completa: no loguearla. */
+  async atencionesDeContrato(contrato: string): Promise<ScordsoftAtencion[]> {
+    const datos = await this.pedir(`/cliente/${codigoDe(contrato)}/atenciones`, atencionesResponseSchema);
+    return datos?.atenciones ?? [];
+  }
+
+  /**
+   * GET a Scordsoft con timeout, reintentos y validación zod.
+   * Devuelve los datos si el codigo es "200", null si es "400" (no hay datos) y lanza error en lo demás.
+   * SOLO GET: la plataforma nunca escribe en Scordsoft.
+   */
+  private async pedir<S extends z.ZodType<SobreScordsoft>>(ruta: string, esquema: S): Promise<z.output<S> | null> {
     for (let intento = 1; intento <= MAX_INTENTOS; intento++) {
       let respuesta: Response;
       try {
@@ -61,16 +82,23 @@ export class ScordsoftClient {
       if (!respuesta.ok) throw new ScordsoftError(`Scordsoft respondió HTTP ${respuesta.status}`);
 
       const cuerpo: unknown = await respuesta.json().catch(() => null);
-      const datos = serviciosResponseSchema.safeParse(cuerpo);
+      const datos = esquema.safeParse(cuerpo);
       if (!datos.success) {
+        // prettifyError muestra rutas y reglas, no los valores: no expone observaciones
         logger.error({ ruta, problemas: z.prettifyError(datos.error) }, 'Respuesta de Scordsoft con formato inesperado');
         throw new ScordsoftError(`Respuesta inesperada de Scordsoft en ${ruta}`);
       }
 
-            if (datos.data.codigo === "200" ) return datos.data.servicios;
-      if (datos.data.codigo === "400") return [];
+      if (datos.data.codigo === '200') return datos.data;
+      if (datos.data.codigo === '400') return null;
       throw new ScordsoftError(datos.data.mensaje ?? `Scordsoft respondió codigo ${datos.data.codigo}`, datos.data.codigo);
     }
     throw new ScordsoftError(`No se pudo completar la petición a ${ruta}`);
   }
+}
+
+/** Valida el contrato ANTES de armar la URL: nada que no sean 1 a 8 dígitos llega a Scordsoft. */
+function codigoDe(contrato: string): string {
+  if (!/^\d{1,8}$/.test(contrato)) throw new ScordsoftError(`Contrato inválido: ${contrato}`);
+  return aCodigoScordsoft(contrato);
 }
