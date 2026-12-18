@@ -9,6 +9,7 @@ import {
 } from '../db/atenciones.repository.js';
 import { esEstadoDesconocido, esRevision, inicioVentana } from '../domain/atenciones.js';
 import { fechaColombia } from '../domain/potencia.js';
+import { ScordsoftError } from '../integrations/scordsoft/scordsoft.client.js';
 import type { ScordsoftAtencion } from '../integrations/scordsoft/scordsoft.schemas.js';
 import { logger } from '../utils/logger.js';
 
@@ -68,8 +69,10 @@ export async function barrerAtenciones(pool: pg.Pool, opciones: OpcionesBarrido)
     } catch (err) {
       fallidos++;
       const motivo = err instanceof Error ? err.message : String(err);
-      // Solo el contrato y el motivo: NUNCA la respuesta (trae observaciones con teléfonos)
-      logger.warn({ contrato, motivo }, 'No se pudieron traer las atenciones del contrato');
+      // El código que mandó Scordsoft en el cuerpo (ej. "401", "404"): sirve para entender respuestas nuevas
+      const codigo = err instanceof ScordsoftError ? err.codigo : undefined;
+      // Solo contrato, motivo y código: NUNCA la respuesta (trae observaciones con teléfonos)
+      logger.warn({ contrato, motivo, codigo }, 'No se pudieron traer las atenciones del contrato');
       if (esErrorQueDetiene(motivo)) {
         detenidoPor = motivo;
         break;

@@ -7,7 +7,8 @@ import { env } from '../config/env.js';
 import { NOMBRE_COOKIE, leerTokenSesion } from '../auth/sesion.js';
 import { obtenerPool } from '../db/pool.js';
 import { buscarPorId } from '../db/usuarios.repository.js';
-import type { UsuarioPublico } from '../services/auth.service.js';
+import { sesionVigente } from '../domain/usuarios.js';
+import { aUsuarioPublico, type UsuarioPublico } from '../services/auth.service.js';
 import { HttpError } from '../utils/httpError.js';
 
 export type Autenticado = { tipo: 'sistema' } | { tipo: 'usuario'; usuario: UsuarioPublico };
@@ -42,13 +43,29 @@ export async function requiereAutenticacion(req: Request, _res: Response, next: 
 
   // 2. ¿Es una persona con sesión?
   const token: unknown = req.cookies?.[NOMBRE_COOKIE];
-  const id = typeof token === 'string' ? await leerTokenSesion(token) : null;
-  if (id === null) throw new HttpError(401, 'Debes iniciar sesión');
+  const sesion = typeof token === 'string' ? await leerTokenSesion(token) : null;
+  if (sesion === null) throw new HttpError(401, 'Debes iniciar sesión');
 
   // Se consulta la base en cada petición: si el admin desactiva a alguien, pierde el acceso de inmediato
-  const usuario = await buscarPorId(obtenerPool(), id);
+  const usuario = await buscarPorId(obtenerPool(), sesion.id);
   if (!usuario || !usuario.activo) throw new HttpError(401, 'La sesión ya no es válida');
 
-  req.autenticado = { tipo: 'usuario', usuario: { id: usuario.id, usuario: usuario.usuario, nombre: usuario.nombre, rol: usuario.rol } };
+  // Si la contraseña cambió DESPUÉS de crear esta sesión (ej. celular robado + restablecer), se rechaza
+  if (!sesionVigente(sesion.emitidaEn, usuario.sesionesValidasDesde)) {
+    throw new HttpError(401, 'Tu sesión se cerró porque cambió la contraseña. Vuelve a entrar.');
+  }
+
+  req.autenticado = { tipo: 'usuario', usuario: aUsuarioPublico(usuario) };
+  next();
+}
+
+/**
+ * Con contraseña TEMPORAL solo se puede cambiarla: todo /api/interna queda bloqueado.
+ * Va DESPUÉS de requiereAutenticacion. /api/auth/yo y /api/auth/cambiar-clave no pasan por aquí.
+ */
+export function exigeClaveDefinitiva(req: Request, _res: Response, next: NextFunction) {
+  if (req.autenticado?.tipo === 'usuario' && req.autenticado.usuario.debeCambiarClave) {
+    throw new HttpError(403, 'Debes cambiar tu contraseña temporal antes de continuar');
+  }
   next();
 }

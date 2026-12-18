@@ -16,10 +16,14 @@ export async function loginController(req: Request, res: Response) {
   const datos = loginSchema.safeParse(req.body);
   if (!datos.success) throw new HttpError(400, 'Escribe usuario y contraseña');
 
-  const usuario = await iniciarSesion(obtenerPool(), datos.data.usuario, datos.data.contrasena);
+  const resultado = await iniciarSesion(obtenerPool(), datos.data.usuario, datos.data.contrasena);
   // Mismo mensaje si el usuario no existe o la contraseña está mal: no damos pistas
-  if (!usuario) throw new HttpError(401, 'Usuario o contraseña incorrectos');
+  if (resultado.tipo === 'INVALIDO') throw new HttpError(401, 'Usuario o contraseña incorrectos');
+  if (resultado.tipo === 'TEMPORAL_VENCIDA') {
+    throw new HttpError(403, 'Tu contraseña temporal venció. Pide al administrador que la restablezca.');
+  }
 
+  const { usuario } = resultado;
   res.cookie(NOMBRE_COOKIE, await crearTokenSesion(usuario), opcionesCookie);
   // Los permisos se calculan en cada respuesta desde la tabla: si la tabla cambia, aplica de inmediato
   res.json({ usuario, permisos: permisosDe(usuario.rol) });

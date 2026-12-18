@@ -8,7 +8,7 @@ import type { Autenticado } from './autenticacion.js';
 import { requierePermiso } from './permisos.js';
 
 function persona(rol: 'TECNICO' | 'ADMIN'): Autenticado {
-  return { tipo: 'usuario', usuario: { id: 1, usuario: 'prueba', nombre: 'Prueba', rol } };
+    return { tipo: 'usuario', usuario: { id: 1, usuario: 'prueba', nombre: 'Prueba', rol, debeCambiarClave: false } };
 }
 
 /** Ejecuta el middleware con una petición falsa y cuenta qué pasó. */

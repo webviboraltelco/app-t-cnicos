@@ -31,12 +31,14 @@ export async function crearTokenSesion(usuario: { id: number; rol: Rol }): Promi
     .sign(secreto());
 }
 
-/** Devuelve el id del usuario si el token es auténtico y no ha vencido; si no, null. */
-export async function leerTokenSesion(token: string): Promise<number | null> {
+/** Si el token es auténtico y no ha vencido: el id y CUÁNDO se creó (en segundos); si no, null. */
+export async function leerTokenSesion(token: string): Promise<{ id: number; emitidaEn: number } | null> {
   try {
     const { payload } = await jwtVerify(token, secreto(), { algorithms: ['HS256'] });
     const id = Number(payload.sub);
-    return Number.isInteger(id) && id > 0 ? id : null;
+    const emitidaEn = payload.iat; // lo pone setIssuedAt() al crear el token
+    if (!Number.isInteger(id) || id <= 0 || typeof emitidaEn !== 'number') return null;
+    return { id, emitidaEn };
   } catch {
     return null; // firma falsa, alterado o vencido: da igual, no es una sesión válida
   }

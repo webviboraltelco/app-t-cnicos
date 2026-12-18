@@ -2,7 +2,16 @@
 import { z } from 'zod';
 import { env } from '../../config/env.js';
 import { logger } from '../../utils/logger.js';
-import { contratoSchema, errorResponseSchema, paginaSchema, type WisproContrato } from './wispro.schemas.js';
+import {
+  clienteDiagnosticoSchema,
+  coberturaSchema,
+  contratoDiagnosticoSchema,
+  contratoSchema,
+  errorResponseSchema,
+  nodoSchema,
+  paginaSchema,
+  type WisproContrato,
+} from './wispro.schemas.js';
 
 const TIMEOUT_MS = 20_000;
 const MAX_INTENTOS = 3;
@@ -24,7 +33,7 @@ const conJitter = (ms: number) => ms + Math.floor(Math.random() * 500);
 
 /**
  * Cliente de SOLO LECTURA para Wispro.
- * Importante: el token de Wispro sí puede escribir (pagos, MikroTik...),
+ * Importante: el token de Wispro sí puede escribir (pagos, MikroTik, nodos...),
  * por eso este cliente solo expone métodos GET.
  */
 export class WisproClient {
@@ -118,4 +127,36 @@ export class WisproClient {
   listarContratos(filtros: Record<string, string> = {}) {
     return this.paginar('/contracts', contratoSchema, filtros);
   }
-}
+
+  /** Nodos de la red (torres de radio). Solo lectura. */
+  listarNodos() {
+    return this.paginar('/nodes', nodoSchema);
+  }
+
+  /** Coberturas (sectores/AP) de los nodos. Solo lectura. */
+  listarCoberturas() {
+    return this.paginar('/coverages', coberturaSchema);
+  }
+
+  /**
+   * Diagnóstico: SOLO los NOMBRES de los campos de una colección. Nunca los valores.
+   * La ruta está limitada a estas tres: no sirve para consultar cualquier cosa
+   * (por ejemplo /mikrotiks, que trae contraseñas, no compila).
+   */
+  async camposDe(ruta: '/nodes' | '/contracts' | '/clients'): Promise<string[]> {
+    const datos = await this.get(ruta, paginaSchema(z.record(z.string(), z.unknown())), {
+      page: '1',
+      per_page: '5',
+    });
+    const filas = datos.data as Record<string, unknown>[];
+    return [...new Set(filas.flatMap((f) => Object.keys(f)))].sort();
+  }
+
+  /** Diagnóstico: todos los contratos, solo con campos sin datos personales. */
+  listarContratosParaDiagnostico() {
+    return this.paginar('/contracts', contratoDiagnosticoSchema);
+  }
+    listarClientesParaDiagnostico() {
+    return this.paginar('/clients', clienteDiagnosticoSchema);
+  }
+} // ← aquí termina la clase: todo método va ANTES de esta llave

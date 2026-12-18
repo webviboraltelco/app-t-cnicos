@@ -69,3 +69,64 @@ export const errorResponseSchema = z.object({
 });
 
 export type WisproContrato = z.infer<typeof contratoSchema>;
+
+
+// ── Nodos y coberturas (GET /nodes, GET /coverages) ──────────────────────
+
+/** Número tolerante: "12", 12 o vacío → number | null. */
+const numero = z
+  .union([z.string(), z.number()])
+  .nullish()
+  .transform((v) => {
+    if (v === null || v === undefined || String(v).trim() === '') return null;
+    const n = Number(String(v).trim().replace(',', '.'));
+    return Number.isFinite(n) ? n : null;
+  });
+
+/**
+ * Nodo de Wispro. Lista blanca: NO incluye `description`,
+ * que es texto libre y puede traer IPs o claves de los equipos.
+ */
+export const nodoSchema = z.object({
+  id: z.string(),
+  public_id: texto,
+  name: texto,
+  kind: texto, // "wireless" (radioenlace) o "fiberbox"
+  capacity: numero,
+  contracts_count: numero,
+  latitude: coordenada(90),
+  longitude: coordenada(180),
+});
+export type WisproNodo = z.infer<typeof nodoSchema>;
+
+/** Cobertura (sector/AP) de un nodo. Sin geometría: Wispro no la tiene. */
+export const coberturaSchema = z.object({
+  id: z.string(),
+  // La documentación dice Integer, pero el id del nodo es un UUID: se verifica con datos reales
+  node_id: texto,
+  name: texto,
+  ssid: texto,
+  amplitude: numero,
+  capacity: numero,
+  contracts_count: numero,
+});
+export type WisproCobertura = z.infer<typeof coberturaSchema>;
+
+export const contratoDiagnosticoSchema = z.object({
+  state: texto,
+  client_id: texto, // UUID del cliente: solo para cruzar con su zona
+  ont_serial_number: texto, // serial de la ONU: no es un dato personal
+  nap_name: texto,
+  server_configuration_id: texto, // UUID del MikroTik/BMU: no es un dato personal
+  node_name: texto,
+  latitude: coordenada(90),
+  longitude: coordenada(180),
+});
+export type WisproContratoDiagnostico = z.infer<typeof contratoDiagnosticoSchema>;
+
+/** Diagnóstico de clientes: SOLO id y zona. Nada de nombre, cédula, contacto, contraseña ni dirección. */
+export const clienteDiagnosticoSchema = z.object({
+  id: z.string(),
+  zone_name: texto,
+  custom_id: texto, // el número de contrato de Viboral (el mismo de SmartOLT y Scordsoft)
+});
