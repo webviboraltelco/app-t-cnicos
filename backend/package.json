@@ -27,7 +27,10 @@
     "predev:todo": "docker compose -f ../docker-compose.yml up -d --wait",
     "dev:todo": "concurrently --kill-others-on-fail -n api,worker,web -c blue,magenta,green \"npm:dev\" \"npm:worker\" \"npm --prefix ../frontend run dev\"",
     "sincronizar:onus": "tsx --env-file=../.env src/scripts/sincronizar-onus.ts",
-    "barrer:atenciones": "tsx --env-file=../.env src/scripts/barrer-atenciones.ts"
+    "barrer:atenciones": "tsx --env-file=../.env src/scripts/barrer-atenciones.ts",
+    "probar:wispro-nodos": "tsx --env-file=../.env src/scripts/probar-wispro-nodos.ts",
+    "probar:wispro-contratos": "tsx --env-file=../.env src/scripts/probar-wispro-contratos.ts",
+    "probar:seriales": "tsx --env-file=../.env src/scripts/probar-seriales.ts"
   },
   "dependencies": {
     "@asteasolutions/zod-to-openapi": "^9.1.0",
